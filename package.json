@@ -1,0 +1,16 @@
+{
+  "name": "mbet-pro",
+  "version": "3.0.0",
+  "description": "mBet (မောင်ဒီ) Football Game Management - Windows & Mobile Hybrid",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron ."
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

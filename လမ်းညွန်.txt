@@ -1,0 +1,9 @@
+mbet-pro/
+├── package.json
+├── server.js
+├── electron-main.js   (Windows Standalone App အဖြစ်ဖွင့်ချင်ရင်သုံးရန်)
+├── start.bat          (Windows မှာ Double-click နဲ့တန်းဖွင့်ရန်)
+└── public/
+    ├── index.html
+    ├── styles.css
+    └── app.js

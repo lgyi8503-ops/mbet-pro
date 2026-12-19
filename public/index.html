@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Football Game [MAIN] [127.0.0.1]</title>
+ <style>
+ :root { --win-blue-bar: linear-gradient(180deg, #e5f0fc 0%, #bfd7f4 50%, #a5c6ef 100%); --win-border: #7f9db9; }
+ * { box-sizing: border-box; font-family: "Times New Roman", "Pyidaungsu", "Myanmar Text", serif; }
+ html, body { margin: 0; padding: 0; height: 100%; background: #bfd4ec; color: #1b2a3d; font-size: 13px; overflow: hidden; }
+ .hidden { display: none !important; }
+ .overlay-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(25, 65, 115, 0.35); z-index: 9999; }
+ .splash-box { width: 430px; height: 165px; background: linear-gradient(135deg, #2b8be3, #5eb2f7); border: 2px solid #fff; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: space-between; padding: 24px 30px; color: #fff; }
+ .splash-title { font-size: 28px; font-weight: bold; }
+ .splash-ver { font-size: 13px; margin-top: 8px; }
+ .splash-logo { width: 92px; height: 92px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 4px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 50px; }
+ .win-dialog { background: #e8f1fb; border: 2px solid #5c87b9; border-radius: 5px; box-shadow: 0 10px 28px rgba(0,0,0,0.35); }
+ .win-titlebar { background: var(--win-blue-bar); padding: 6px 10px; font-weight: bold; border-bottom: 1px solid var(--win-border); display: flex; justify-content: space-between; align-items: center; }
+ .win-close-btn { border: 1px solid #9bb5d3; background: #f2f6fc; border-radius: 3px; cursor: pointer; padding: 1px 7px; }
+ .win-close-btn:hover { background: #e04343; color: #fff; }
+ .login-dialog { width: 410px; }
+ .login-body { display: flex; gap: 16px; padding: 18px; align-items: center; background: linear-gradient(180deg, #98c5ee, #d6e8f9); }
+ .login-emblem { width: 105px; height: 105px; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 58px; border: 1px solid var(--win-border); }
+ .login-fields { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+ .form-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+ .form-row input[type=text], .form-row input[type=password] { width: 150px; padding: 4px 6px; border: 1px solid var(--win-border); }
+ .login-actions { display: flex; gap: 8px; justify-content: flex-end; }
+ #main-shell { display: flex; flex-direction: column; height: 100vh; }
+ .main-titlebar { background: linear-gradient(180deg, #d7e6f7, #b7d1ee); padding: 4px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #8eaed3; font-weight: 600; }
+ .title-right { display: flex; align-items: center; gap: 8px; }
+ .lan-badge { background: #fff; border: 1px solid #8eaed3; padding: 2px 8px; border-radius: 3px; font-size: 11px; color: #0b4db8; }
+ .btn-mini { padding: 2px 8px; border: 1px solid #6a8eb8; background: #eef5fc; border-radius: 3px; cursor: pointer; font-size: 11px; }
+ .ribbon-tabs { display: flex; gap: 2px; background: #c5daf0; padding: 4px 8px 0; border-bottom: 1px solid #8eaed3; }
+ .ribbon-tab { padding: 5px 14px; border: 1px solid transparent; border-bottom: none; background: transparent; cursor: pointer; border-radius: 4px 4px 0 0; font-size: 12px; }
+ .ribbon-tab.active { background: #e8f1fb; border-color: #8eaed3; font-weight: bold; }
+ .ribbon-panel { display: flex; align-items: center; gap: 6px; padding: 6px 10px; overflow-x: auto; background: linear-gradient(180deg, #eaf2fc 0%, #c8ddf3 100%); border-bottom: 2px solid #7d9ec4; }
+ .rib-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 70px; height: 56px; padding: 4px 6px; border: 1px solid transparent; background: transparent; border-radius: 4px; cursor: pointer; font-size: 11px; gap: 3px; }
+ .rib-btn:hover { background: rgba(255,255,255,0.75); border-color: #8eb2d9; }
+ .rib-ico { font-size: 20px; }
+ .rib-sep { width: 1px; height: 46px; background: #96b4d6; margin: 0 4px; }
+ .rib-inputs { display: flex; flex-direction: column; gap: 4px; padding: 0 6px; }
+ .rib-input-row { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+ .rib-input-row select, .rib-input-row input { width: 115px; padding: 2px 4px; border: 1px solid var(--win-border); }
+ #mdi-workspace { position: relative; flex: 1; background: #a8bed8; overflow: hidden; }
+ .mdi-win { position: absolute; display: flex; flex-direction: column; background: #e6eff9; border: 2px solid #5983b5; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); min-width: 460px; min-height: 280px; resize: both; overflow: hidden; }
+ .mdi-titlebar { background: var(--win-blue-bar); padding: 5px 10px; font-weight: bold; cursor: move; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--win-border); user-select: none; }
+ .mdi-body { flex: 1; display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow: hidden; }
+ /* Full-screen embedded views (No dialog border/titlebar) */
+ .mdi-win.embedded-full { position: absolute; inset: 0 !important; width: 100% !important; height: 100% !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; resize: none !important; background: #e9f2fc; }
+ .mdi-win.embedded-full .mdi-titlebar { display: none !important; }
+ .team-filter-box { display: flex; align-items: center; gap: 16px; background: #e9f2fc; padding: 6px 8px; border-bottom: 1px solid #c5d7eb; }
+ .team-search-inputs { display: flex; flex-direction: column; gap: 5px; }
+ .team-search-inputs label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+ .team-search-inputs input { width: 190px; padding: 3px 6px; border: 1px solid var(--win-border); background: #fff; }
+ .team-sort-box { display: flex; flex-direction: column; gap: 4px; border: 1px solid #9cb6d4; padding: 6px 12px; background: #f4f8fd; border-radius: 2px; }
+ .grid-wrap { flex: 1; background: #fff; border: 1px solid var(--win-border); overflow: auto; }
+ .data-grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+ .data-grid th { position: sticky; top: 0; background: linear-gradient(180deg, #b8d3f2 0%, #8fb4e3 100%); border: 1px solid #7d9ec4; padding: 5px 7px; text-align: center; white-space: nowrap; color: #1b2a3d; font-weight: bold; }
+ .data-grid td { border: 1px solid #9db2cc; padding: 4px 7px; white-space: nowrap; }
+ .data-grid tbody tr:hover { background: #eef6ff; cursor: pointer; }
+ .data-grid tbody tr.selected { background: linear-gradient(180deg, #7fa6e8 0%, #5e88d6 100%) !important; color: #fff !important; }
+ .data-grid tbody tr.selected td { color: #fff !important; background: transparent !important; border-color: #6b91d1; }
+ .data-grid tfoot td { background: #e7f0fa; font-weight: bold; border: 1px solid #b8cbe0; padding: 5px 7px; }
+ /* MatchList exact colors from image */
+ #grid-matches td { text-align: center; font-size: 12px; }
+ #grid-matches td.fav-red { color: #ff0000; font-weight: 600; }
+ #grid-matches td.dog-blue { color: #0000ff; }
+ #grid-matches td.hdp-col { background: #fce4d6; color: #000; cursor: pointer; }
+ #grid-matches td.ou-col { background: #fff2cc; color: #000; cursor: pointer; }
+ #grid-matches td.hdp-col:hover, #grid-matches td.ou-col:hover { outline: 1px solid #3f7fc4; filter: brightness(0.96); }
+ #grid-matches th.col-team, #grid-matches td.col-team { width: 22%; min-width: 140px; }
+ #grid-matches th.col-odd, #grid-matches td.col-odd { width: 82px; max-width: 90px; }
+ .inline-odd-input { width: 100%; height: 100%; border: none; background: transparent; text-align: center; font-size: 12px; font-weight: 600; padding: 2px 3px; outline: none; color: #000; }
+ .inline-odd-input:focus { background: #3399ff !important; color: #fff !important; }
+ /* Goal Score exact styling: borderless inputs & single-line buttons */
+ #win-scores.embedded-full .split-left { flex: 0 0 530px; max-width: 55%; }
+ #win-scores.embedded-full .split-right { flex: 1; }
+ #grid-scores td { text-align: center; font-size: 12px; }
+ #grid-scores td.sc-home-team, #grid-scores td.sc-away-team { text-align: center; }
+ #grid-scores input.sc-home, #grid-scores input.sc-away { width: 100%; max-width: 44px; text-align: center; border: none; padding: 2px; font-size: 12px; background: transparent; outline: none; color: #000; }
+ #grid-scores input.sc-home:focus, #grid-scores input.sc-away:focus { background: #3399ff; color: #fff; border-radius: 2px; }
+ #grid-scores input.sc-home::-webkit-inner-spin-button, #grid-scores input.sc-away::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+ .scores-footer { display: flex; align-items: center; justify-content: space-between; padding: 6px 2px 2px; font-size: 12px; gap: 6px; white-space: nowrap; }
+ .scores-footer .btn-group { flex-wrap: nowrap; gap: 4px; }
+ .scores-footer .btn-win { white-space: nowrap; padding: 4px 8px; font-size: 11.5px; }
+ /* AM/PM select dropdown styling */
+ select.dt-seg.ampm { width: 46px; font-weight: bold; cursor: pointer; background: #fff; border: none; padding: 1px 0; font-size: 11px; text-align: center; }
+ select.dt-seg.ampm:focus { background: #2c7be5; color: #fff; outline: none; border-radius: 2px; }
+ /* Sale Full-Screen Overlay covering the entire page until Exit is clicked */
+ #win-sale.sale-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: none !important; border-radius: 0 !important; z-index: 8000 !important; resize: none !important; background: #e8f1fb; }
+ #win-sale.sale-fullscreen .mdi-titlebar,
+ #win-slips.sale-fullscreen .mdi-titlebar { cursor: default; display: flex !important; }
+ #win-slips.sale-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; border: none !important; border-radius: 0 !important; z-index: 8000 !important; resize: none !important; background: #b9d1ea; }
+ .sale-pro-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: linear-gradient(180deg, #f3f7fc 0%, #dce8f6 100%); border: 1px solid #9cb6d4; padding: 6px 10px; border-radius: 3px; flex-wrap: nowrap; }
+ .sale-pro-grid { display: grid; grid-template-columns: auto 185px auto 145px auto 120px auto 138px; gap: 5px 10px; align-items: center; font-size: 12px; }
+ .sale-pro-grid label { text-align: right; white-space: nowrap; color: #1b2a3d; }
+ .sale-pro-grid input, .sale-pro-grid select { width: 100%; padding: 2px 4px; border: 1px solid var(--win-border); font-size: 12px; background: #fff; height: 22px; }
+ /* Remove spinner arrows on #sale-units */
+ #sale-units::-webkit-inner-spin-button, #sale-units::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+ #sale-units { -moz-appearance: textfield; }
+ .sale-extra-col { font-size: 11px; font-weight: bold; color: #1b2a3d; background: #f9fbfe; white-space: nowrap; }
+ .sale-pro-right-btns { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+ .sale-pro-right-btns .btn-win { padding: 3px 10px; font-size: 11.5px; white-space: nowrap; }
+ .sale-pro-body { flex: 1; display: flex; gap: 6px; min-height: 0; }
+ .sale-pro-left { flex: 0 0 47%; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+ .sale-pro-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+ #grid-sale-odds td { text-align: center; font-size: 13.5px; padding: 3px 4px; height: 34px; line-height: 1.1; border: 1px solid #8fa8c8 !important; }
+ #grid-sale-odds td.hdp-col { background: #f9d8d6; border-right: 2px solid #8fa8c8 !important; }
+ #grid-sale-odds td.ou-col { background: #f5d6e0; border-right: 2px solid #8fa8c8 !important; }
+ #grid-sale-odds td.over-cell { background: #ff6b6b !important; padding: 1px !important; vertical-align: middle; width: 42px !important; min-width: 42px !important; border-right: 1px solid #7f9db9 !important; }
+ #grid-sale-odds td.under-cell { background: #74e365 !important; padding: 1px !important; vertical-align: middle; width: 42px !important; min-width: 42px !important; border-right: 2px solid #8fa8c8 !important; }
+ .sale-cart-total-bar { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 3px 6px; background: #e8f1fb; border: 1px solid var(--win-border); border-top: none; font-size: 12px; }
+ .sale-cart-total-bar input { width: 78px; text-align: right; font-weight: bold; padding: 2px 6px; border: 1px solid var(--win-border); background: #fff; font-size: 12px; }
+ .sale-footer-right-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 11.5px; }
+ #grid-sale-odds td.hdp-col { background: #fce4d6; }
+ #grid-sale-odds td.ou-col { background: #fff2cc; }
+ #grid-sale-odds td.over-cell { background: #ffd6d6; color: #cc0000; font-weight: bold; cursor: pointer; font-size: 13px; }
+ #grid-sale-odds td.under-cell { background: #d6f5d6; color: #008000; font-weight: bold; cursor: pointer; font-size: 13px; }
+ #grid-sale-odds td.over-cell:hover { background: #ffb3b3; }
+ #grid-sale-odds td.under-cell:hover { background: #b3ebb3; }
+ /* Removed heavy blue select box on match rows per user request */
+ #grid-sale-odds tr.sale-row-active td.pick-cell-active { font-weight: bold; text-decoration: underline; }
+ .sale-pro-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 2px 0; flex-wrap: nowrap; }
+ .sale-pro-footer .btn-win { white-space: nowrap; padding: 5px 10px; font-size: 12px; }
+ .sale-rec-bar { display: flex; align-items: center; gap: 6px; background: #e8f1fb; border: 1px solid #9cb6d4; border-top: none; padding: 2px 8px; font-size: 11px; color: #1b2a3d; }
+ .fav-red { color: #ff0000; font-weight: 600; }
+ .dog-blue, .text-blue { color: #0000ff; }
+ .toolbar-row, .footer-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+ .footer-actions.right { justify-content: flex-end; }
+ .footer-actions.between, .toolbar-row.between { justify-content: space-between; }
+ .btn-group { display: flex; align-items: center; gap: 6px; }
+ .btn-group.wrap { flex-wrap: wrap; }
+ .btn-win { padding: 5px 12px; border: 1px solid #7f9db9; border-radius: 3px; cursor: pointer; background: linear-gradient(180deg, #fff, #dce8f6); font-size: 12px; }
+ .btn-win:hover { background: linear-gradient(180deg, #eef6ff, #c5ddf5); }
+ .btn-win:focus { outline: 2px solid #2c7be5; outline-offset: 1px; }
+ .btn-green { background: linear-gradient(180deg, #e2f7e8, #b5e4c2); border-color: #4f9b63; }
+ .btn-red { background: linear-gradient(180deg, #fde8e8, #f4bebe); border-color: #c25555; }
+ .btn-blue { background: linear-gradient(180deg, #e1f0ff, #b3d8ff); border-color: #3f7fc4; font-weight: 600; }
+ .btn-purple { background: linear-gradient(180deg, #f3e8ff, #d9bbf9); border-color: #7b4cb8; font-weight: 600; }
+ .split-two { display: flex !important; flex-direction: row !important; gap: 10px; }
+ .split-left, .split-right { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+ .browser-pane { background: #fff; border: 1px solid var(--win-border); padding: 8px; display: flex; flex-direction: column; }
+ .browser-bar { display: flex; gap: 6px; margin-bottom: 8px; }
+ .browser-bar input { flex: 1; padding: 4px 6px; border: 1px solid var(--win-border); }
+ .browser-notice { padding: 24px; text-align: center; color: #4a6380; }
+ .sale-top { display: flex; gap: 10px; }
+ .sale-entry-box { flex: 2; background: #dfeaf7; border: 1px solid var(--win-border); padding: 8px; }
+ .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+ .form-grid-3 label { display: flex; flex-direction: column; font-size: 11px; gap: 2px; }
+ .form-grid-3 input, .form-grid-3 select { padding: 3px 5px; border: 1px solid var(--win-border); }
+ .btn-align-end { display: flex; align-items: flex-end; }
+ .sale-summary-box { flex: 1; background: #f4f8fd; border: 1px solid var(--win-border); padding: 8px 12px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+ .sale-summary-box div { display: flex; justify-content: space-between; }
+ .sale-main { flex: 1; display: flex; gap: 8px; min-height: 0; }
+ .sale-left { flex: 1.1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+ .sale-right { flex: 1.3; display: flex; flex-direction: column; min-width: 0; }
+ .slips-split { flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+ #bc-preview-text { flex: 1; width: 100%; padding: 8px; border: 1px solid var(--win-border); font-size: 12px; resize: none; }
+ .bc-send-panel { display: flex; flex-direction: column; gap: 8px; background: #dce9f8; padding: 8px; border: 1px solid var(--win-border); }
+ .info-card, .form-stack { background: #fff; border: 1px solid var(--win-border); padding: 14px; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+ .form-stack label { display: flex; justify-content: space-between; align-items: center; }
+ .form-stack input { width: 200px; padding: 4px 6px; }
+ .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 9500; }
+ .modal-box { width: 440px; max-width: 94vw; }
+ .modal-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+ .modal-body label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+ .modal-body input[type=text], .modal-body input[type=number], .modal-body input[type=date], .modal-body select { flex: 1; padding: 4px 6px; border: 1px solid var(--win-border); }
+ .modal-footer { padding: 8px 12px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #c5d7eb; }
+ .win-group { border: 1px solid #9cb6d4; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; background: #f2f7fc; }
+ .win-group legend { font-weight: bold; color: #1b4f8a; padding: 0 4px; font-size: 12px; }
+ .team-vs-row { display: flex; align-items: flex-end; gap: 6px; }
+ .team-vs-row > div { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+ .vs-badge { font-weight: bold; padding-bottom: 4px; font-size: 11px; }
+ .odd-input-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; font-size: 12px; }
+ /* Custom Windows Confirm Dialog (Soccer Sale Pro) */
+ .confirm-box { width: 320px; background: #f0f0f0; border: 1px solid #888; border-radius: 3px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); overflow: hidden; }
+ .confirm-titlebar { background: #ffffff; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; border-bottom: 1px solid #e5e5e5; }
+ .confirm-content { background: #ffffff; padding: 20px 22px; display: flex; align-items: center; gap: 14px; font-size: 13px; color: #000; }
+ .confirm-q-icon { width: 34px; height: 34px; border-radius: 50%; background: #0066cc; color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+ .confirm-footer { background: #f0f0f0; padding: 10px 14px; display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #dfdfdf; }
+ .confirm-btn { min-width: 74px; padding: 4px 12px; border: 1px solid #adadad; background: #e1e1e1; cursor: pointer; font-size: 12px; }
+ .confirm-btn.primary { border: 1px solid #0078d7; background: #e5f1fb; }
+ .confirm-btn:hover { background: #cce4f7; border-color: #005499; }
+ /* Compact Match Entry Split Layout (fits small screens cleanly) */
+ .match-entry-layout { display: flex; flex: 1; gap: 8px; min-height: 0; overflow: hidden; }
+ .match-entry-left { width: 295px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; padding: 4px; overflow-y: auto; }
+ .dt-seg-group { display: flex; align-items: center; gap: 1px; background: #fff; border: 1px solid var(--win-border); padding: 1px 3px; width: 178px; border-radius: 2px; }
+ .dt-seg { border: none; background: transparent; text-align: center; font-size: 11px; padding: 2px 0; outline: none; cursor: text; }
+ .dt-seg:focus { background: #2c7be5; color: #fff; border-radius: 2px; }
+ .dt-seg.d2 { width: 22px; }
+ .dt-seg.d4 { width: 38px; }
+ .dt-seg.ampm { width: 32px; font-weight: bold; }
+ .match-entry-actions { display: flex; gap: 8px; padding: 6px 2px 10px 2px; margin-top: 2px; }
+ .match-entry-right { flex: 1; background: #fff; border: 1px solid var(--win-border); display: flex; flex-direction: column; min-width: 0; }
+ .match-entry-right-bar { padding: 4px 8px; background: #eef4fb; border-bottom: 1px solid #c5d7eb; display: flex; align-items: center; gap: 6px; }
+ .match-entry-right-bar input { flex: 1; padding: 3px 6px; border: 1px solid var(--win-border); }
+ #mobile-shell { display: flex; flex-direction: column; height: 100vh; background: #eef4fb; }
+ .mob-header { background: linear-gradient(135deg, #1b65b8, #2b8be3); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+ .mob-header-actions { display: flex; gap: 6px; align-items: center; }
+ .mob-header select { padding: 3px 6px; border-radius: 4px; border: none; }
+ .mob-content { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+ .mob-card { background: #fff; border: 1px solid #c6d7eb; border-radius: 8px; padding: 12px; }
+ .mob-card h4 { margin: 0 0 8px 0; color: #164f92; }
+ .mob-nav { display: flex; background: #fff; border-top: 1px solid #c0d2e8; }
+ .mob-tab { flex: 1; padding: 9px 4px; border: none; background: transparent; font-size: 11px; cursor: pointer; }
+ .mob-tab.active { background: #dcebfa; color: #0b4db8; font-weight: bold; }
+ 
+ /* Ellipsis for narrow headers/cells so text hides cleanly with ... like screenshot */
+ .data-grid th, .data-grid td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .data-grid th { resize: horizontal; }
+ /* BIG Over / Under arrows like screenshot */
+ /* arrow size handled above */
+ .misc-item:hover { background: #dcebfa; }
+
+ 
+ @media print {
+ body * { visibility: hidden !important; }
+ #print-receipt-area, #print-receipt-area * { visibility: visible !important; display: block !important; }
+ #print-receipt-area { position: fixed !important; left: 0 !important; top: 0 !important; width: 80mm !important; }
+ }
+
+ 
+ #grid-slips-master tfoot tr { position: sticky; bottom: 0; z-index: 5; background: #e7f0fa; }
+ #grid-slips-master tfoot td { position: sticky; bottom: 0; background: #fff !important; border-top: 2px solid #5983b5 !important; font-weight: bold; }
+ #grid-slips-detail tbody tr.selected { background: linear-gradient(180deg, #7fa6e8 0%, #5e88d6 100%) !important; color: #fff !important; }
+ #grid-slips-detail tbody tr.selected td { color: #fff !important; background: transparent !important; border-color: #6b91d1; }
+
+ </style>
+</head>
+<body>
+ <div id="splash-screen" class="overlay-screen">
+ <div class="splash-box">
+ <div><div class="splash-title">mBet (မောင်ဒီ)</div><div class="splash-ver">Version 3.0.0</div></div>
+ <div class="splash-logo">⚽</div>
+ </div>
+ </div>
+
+ <div id="login-screen" class="overlay-screen hidden">
+ <div class="win-dialog login-dialog">
+ <div class="win-titlebar"><span>⚽ Login</span><button class="win-close-btn" onclick="alert('Window ကိုပိတ်ပါ')">✕</button></div>
+ <div class="login-body">
+ <div class="login-emblem">⚽</div>
+ <div class="login-fields">
+ <div class="form-row"><label>User Name :</label><input type="text" id="login-user" value="1" /></div>
+ <div class="form-row"><label>Password :</label><input type="password" id="login-pass" value="1" /></div>
+ <div class="form-row"><label><input type="checkbox" id="login-server" checked /> Server</label></div>
+ <div class="login-actions"><button class="btn-win" id="btn-login">ဝင်ရန်</button><button class="btn-win" id="btn-login-exit">ထွက်ရန်</button></div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div id="main-shell" class="hidden">
+ <header class="app-header">
+ <div class="main-titlebar">
+ <div><span id="app-window-title">⚽ Football Game [MAIN] [127.0.0.1]</span></div>
+ <div class="title-right"><span id="mobile-url-badge" class="lan-badge"></span><button id="btn-toggle-mobile" class="btn-mini">📱 Phone View</button></div>
+ </div>
+ <nav class="ribbon-tabs">
+ <button class="ribbon-tab active" data-tab="home">🏠 Home</button>
+ <button class="ribbon-tab" data-tab="reports">📊 Reports</button>
+ <button class="ribbon-tab" data-tab="settings">⚙️ Settings</button>
+ <button class="ribbon-tab" data-tab="other">🔧 Other Setup</button>
+ </nav>
+ <div id="ribbon-home" class="ribbon-panel">
+ <button class="rib-btn" id="act-new-round"><span class="rib-ico">▶</span><span>အသစ်စမည်</span></button>
+ <div class="rib-inputs">
+ <div class="rib-input-row"><label>အပတ်စဉ်</label><select id="global-round-select"></select></div>
+ <div class="rib-input-row"><label>ယူနစ်ဈေး</label><input type="number" id="global-unit-price" value="100" /></div>
+ </div>
+ <div class="rib-sep"></div>
+ <button class="rib-btn" data-open="teams"><span class="rib-ico">👥</span><span>အသင်းများ</span></button>
+ <button class="rib-btn" data-open="matches"><span class="rib-ico">📋</span><span>ပွဲစဉ်များ</span></button>
+ <button class="rib-btn" data-open="scores"><span class="rib-ico">🥅</span><span>ဂိုးရလဒ်များ</span></button>
+ <button class="rib-btn" data-open="sale"><span class="rib-ico">⚽</span><span>အရောင်း</span></button>
+ <button class="rib-btn" data-open="slips"><span class="rib-ico">🧾</span><span>စလစ်များ</span></button>
+ <button class="rib-btn" data-open="agents"><span class="rib-ico">👤</span><span>ထိုးသားများ</span></button>
+ <button class="rib-btn" data-open="commission"><span class="rib-ico">💹</span><span>ကော်မရှင်</span></button>
+ <button class="rib-btn" data-open="broadcast"><span class="rib-ico">📲</span><span>ပေါက်ကြေးပို့ရန်</span></button>
+ <button class="rib-btn" data-open="clients"><span class="rib-ico">💻</span><span>စက်နေရာ</span></button>
+ <button class="rib-btn" data-open="ledger"><span class="rib-ico">📒</span><span>စာရင်းချုပ်</span></button>
+ </div>
+ <div id="ribbon-reports" class="ribbon-panel hidden">
+ <button class="rib-btn" data-open="ledger"><span class="rib-ico">📄</span><span>စာရင်းများ</span></button>
+ <button class="rib-btn" data-open="agents"><span class="rib-ico">🪪</span><span>ထိုးသား စာရင်း</span></button>
+ <button class="rib-btn" data-open="matches"><span class="rib-ico">📃</span><span>ပြိုင်ပွဲ စာရင်း</span></button>
+ <button class="rib-btn" data-open="audit"><span class="rib-ico">🗑️</span><span>ပြင်ဖျက်မှတ်တမ်း</span></button>
+ <button class="rib-btn" data-open="broadcast"><span class="rib-ico">💬</span><span>Message Extra Units</span></button>
+ <button class="rib-btn" data-open="clients"><span class="rib-ico">👥</span><span>Session</span></button>
+ <button class="rib-btn" data-open="sale"><span class="rib-ico">📝</span><span>အရောင်းပြောင်း</span></button>
+ </div>
+ <div id="ribbon-settings" class="ribbon-panel hidden">
+ <button class="rib-btn" data-open="settings"><span class="rib-ico">⚙️</span><span>Appearence</span></button>
+ <button class="rib-btn" id="btn-rib-printer"><span class="rib-ico">🖨️</span><span>ပရင်တာ</span></button>
+ <button class="rib-btn" data-open="clients"><span class="rib-ico">🗄️</span><span>Set Connection</span></button>
+ <button class="rib-btn" id="btn-rib-clean-db"><span class="rib-ico">🗃️</span><span>ဖိုင်ရှင်း</span></button>
+ <button class="rib-btn" onclick="alert('Language: Myanmar / English')"><span class="rib-ico">🏁</span><span>Change Language</span></button>
+ <button class="rib-btn" data-open="ledger"><span class="rib-ico">💵</span><span>Money In/Out</span></button>
+ </div>
+ <div id="ribbon-other" class="ribbon-panel hidden">
+ <button class="rib-btn" data-open="teams"><span class="rib-ico">👥</span><span>အသင်း နှင့် လိဂ်</span></button>
+ <button class="rib-btn" data-open="teams"><span class="rib-ico">🏆</span><span>လိဂ်များ</span></button>
+ <button class="rib-btn" onclick="window.open('https://www.livescore.com','_blank')"><span class="rib-ico">🌐</span><span>Web Address</span></button>
+ <button class="rib-btn" onclick="alert('Country: Myanmar')"><span class="rib-ico">🚩</span><span>Country</span></button>
+ </div>
+ </header>
+
+ <main id="mdi-workspace">
+ <!-- Embedded Full View for Team List -->
+ <section class="mdi-win embedded-full hidden" id="win-teams">
+ <div class="mdi-titlebar"><span>Team List - Soccer Sale Pro [CLIENT]</span><button class="win-close-btn" data-close="teams">✕</button></div>
+ <div class="mdi-body">
+ <div class="team-filter-box">
+ <div class="team-search-inputs">
+ <label>အသင်းအမည်(အင်္ဂလိပ်) <input type="text" id="team-search-en" /></label>
+ <label>အသင်းအမည်(မြန်မာ) <input type="text" id="team-search-mm" /></label>
+ </div>
+ <div class="team-sort-box">
+ <label><input type="radio" name="team-sort" value="en" checked /> Order by English</label>
+ <label><input type="radio" name="team-sort" value="mm" /> Order by Myanmar</label>
+ </div>
+ </div>
+ <div class="grid-wrap"><table class="data-grid" id="grid-teams"><thead><tr><th>No.</th><th>English Name</th><th>Myanmar Name</th><th>Net Name</th></tr></thead><tbody></tbody></table></div>
+ <div class="footer-actions right">
+ <button class="btn-win" id="btn-team-download">အသင်းဒေါင်း</button>
+ <button class="btn-win btn-green" id="btn-team-add">➕ အသစ်</button>
+ <button class="btn-win" id="btn-team-edit">✏️ ပြင်ရန်</button>
+ <button class="btn-win btn-red" id="btn-team-del">🚫 ဖျက်ရန်</button>
+ <button class="btn-win" data-close="teams">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- Embedded Full View for Match List -->
+ <section class="mdi-win embedded-full hidden" id="win-matches">
+ <div class="mdi-titlebar"><span>MatchList - Soccer Sale Pro [CLIENT]</span><button class="win-close-btn" data-close="matches">✕</button></div>
+ <div class="mdi-body">
+ <div class="grid-wrap"><table class="data-grid" id="grid-matches"><thead><tr><th style="width:38px;">No.</th><th style="width:82px;">Time</th><th class="col-team">Home Team</th><th style="width:36px;">-VS-</th><th class="col-team">Away Team</th><th class="col-odd">HDP</th><th class="col-odd">O/U</th><th style="width:42px;">End</th><th style="width:46px;">Close</th></tr></thead><tbody></tbody></table></div>
+ <div class="footer-actions between">
+ <div class="btn-group">
+ <button class="btn-win" id="btn-match-toggle-close">ပွဲစဉ် ပိတ်/ဖွင့်</button>
+ </div>
+ <div class="btn-group">
+ <button class="btn-win" id="btn-match-from-net">🌐 From Net</button>
+ <button class="btn-win" id="btn-match-print">🖨️ ပရင့်</button>
+ <button class="btn-win" id="btn-match-send">✉️ မတ်စေ့</button>
+ <button class="btn-win" id="btn-match-download">⬇️ ပွဲစဉ်ဒေါင်း</button>
+ <button class="btn-win btn-green" id="btn-match-add">➕ အသစ်</button>
+ <button class="btn-win btn-red" id="btn-match-del">🚫 ဖျက်ရန်</button>
+ <button class="btn-win" id="btn-match-edit">✏️ ပြင်ရန်</button>
+ <button class="btn-win" data-close="matches">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Embedded Full View for Goal Score (matching screenshot) -->
+ <section class="mdi-win embedded-full hidden" id="win-scores">
+ <div class="mdi-titlebar"><span>Goal Score - Soccer Sale Pro [CLIENT]</span><button class="win-close-btn" data-close="scores">✕</button></div>
+ <div class="mdi-body split-two" style="padding: 4px 6px; gap: 6px;">
+ <div class="split-left" style="flex: 0 0 530px;">
+ <div class="grid-wrap"><table class="data-grid" id="grid-scores"><thead><tr><th>No.</th><th>Home Team</th><th>Home</th><th>VS</th><th>Away</th><th>Away Team</th><th>ပွဲပြီး</th><th>ပွဲပိတ်</th></tr></thead><tbody></tbody></table></div>
+ <div class="scores-footer">
+ <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="scores-show-mm" checked /> Show Myanmar</label>
+ <div class="btn-group">
+ <button class="btn-win" id="btn-scores-print">🖨️ ပရင့်ထုတ်</button>
+ <button class="btn-win" id="btn-scores-download">⬇️ ဂိုးရလဒ်ဒေါင်း</button>
+ <button class="btn-win btn-green" id="btn-scores-save">🧮 တွက်ရန်</button>
+ <button class="btn-win" data-close="scores">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </div>
+ <div class="split-right browser-pane" style="padding: 6px;">
+ <div class="browser-bar">
+ <input type="text" id="scores-browser-url" value="https://www.livescore.com" />
+ <button class="btn-win" onclick="window.open(document.getElementById('scores-browser-url').value || 'https://www.livescore.com','_blank')">Go</button>
+ </div>
+ <div class="browser-notice" style="margin-top:40px;">
+ <p>🌐 <strong>Live Score</strong></p>
+ <p>ဘယ်ဘက်ဇယားတွင် ဂိုးရလဒ်များထည့်ပြီး <strong>တွက်ရန်</strong> ကိုနှိပ်ပါ။</p>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- Embedded Full View for Sale (matching screenshot) -->
+ <section class="mdi-win sale-fullscreen hidden" id="win-sale">
+ <div class="mdi-titlebar"><span>Sale</span><button class="win-close-btn" data-close="sale">✕</button></div>
+ <div class="mdi-body" style="padding: 5px 6px; gap: 5px;">
+ <div class="sale-pro-top">
+ <div class="sale-pro-grid">
+ <label>ထိုးသား/ဒိုင်</label>
+ <div style="display:flex;gap:2px;">
+ <div style="position:relative;flex:1;min-width:0;">
+ <input type="text" id="sale-agent-search" placeholder="$CASH" autocomplete="off" style="width:100%;" />
+ <div id="sale-agent-suggest" class="hidden" style="position:absolute;top:100%;left:0;right:0;max-height:180px;overflow-y:auto;background:#fff;border:1px solid #7f9db9;box-shadow:0 4px 10px rgba(0,0,0,0.2);z-index:9999;font-size:12px;"></div>
+ </div>
+ <datalist id="sale-agent-list"></datalist>
+ <select id="sale-agent" style="width:20px;padding:0;flex-shrink:0;" title="Select Agent"></select>
+ <button type="button" class="btn-mini" id="btn-sale-agent-slips" style="width:26px;padding:0;flex-shrink:0;height:22px;font-weight:bold;" title="ထိုးသား၏ လောင်းထားသော စာရင်းကြည့်ရန်">...</button>
+ </div>
+ <label>ဈေး</label>
+ <div style="display:flex;gap:3px;">
+ <input type="text" id="sale-price-1" value="0" class="sale-price-edit" style="flex:1;min-width:0;text-align:center;font-weight:bold;" />
+ <input type="text" id="sale-price-2" value="0" class="sale-price-edit" style="flex:1;min-width:0;text-align:center;font-weight:bold;" />
+ <input type="text" id="sale-price-3" value="1" style="flex:1;min-width:0;text-align:center;font-weight:bold;background:#eef4fb;" readonly />
+ </div>
+ <label>ယူနစ်ပေါင်း</label>
+ <input type="text" id="sum-units" value="0" readonly style="text-align:right;font-weight:bold;" />
+ <label>ကျန်ငွေ</label>
+ <input type="text" id="sum-net" value="0" readonly style="text-align:right;font-weight:bold;color:#0b4db8;" />
+
+ <label>ပွဲစဉ်</label>
+ <input type="text" id="sale-match-display" readonly placeholder="" />
+ <label>ယူနစ်</label>
+ <div style="display:flex;gap:3px;">
+ <input type="text" id="sale-units-left" value="0" readonly style="flex:1;min-width:0;text-align:center;background:#eef4fb;" />
+ <input type="number" id="sale-units" value="0" min="0" style="flex:1;min-width:0;text-align:right;font-weight:bold;" />
+ </div>
+ <label>ပမာဏ</label>
+ <input type="text" id="sum-gross" value="0.00" readonly style="text-align:right;" />
+ <label>ကော်</label>
+ <input type="text" id="sum-comm" value="0" readonly style="text-align:right;" />
+
+ <label>အသင်း</label>
+ <input type="text" id="sale-team-display" readonly placeholder="" />
+ <label>Type:</label>
+ <input type="text" id="sale-mode-display" value="" readonly style="background:#eef4fb;font-weight:bold;text-align:center;" />
+ <input type="hidden" id="sale-mode" value="Body" />
+ <label>ပေးငွေ</label>
+ <input type="text" id="sale-payout-display" value="0" style="text-align:right;font-weight:bold;background:#fff;" />
+ <label></label>
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:11.5px;white-space:nowrap;width:100%;">
+ <span>Body:</span><input type="text" id="sale-body-comm" value="0" readonly style="flex:1;min-width:0;text-align:center;" />
+ <span>Goal:</span><input type="text" id="sale-goal-comm" value="0" readonly style="flex:1;min-width:0;text-align:center;" />
+ </div>
+ </div>
+ <div class="sale-pro-right-btns">
+ <button class="btn-win" onclick="alert('ဖုန်းအရောင်း ချိတ်ဆက်ရန်')">📱 ဖုန်းအရောင်း</button>
+ <button class="btn-win" onclick="openMdiWindow('ledger')">📒 Ledger</button>
+ </div>
+ </div>
+
+ <div class="sale-pro-body">
+ <div class="sale-pro-left">
+ <div class="grid-wrap">
+ <table class="data-grid" id="grid-sale-cart">
+ <thead><tr><th style="width:48px;">Type</th><th style="width:130px;">Match</th><th style="width:80px;">Team</th><th style="width:24px;">...</th><th style="width:48px;">Unit</th><th style="width:38px;">Odd</th><th style="width:62px;">HDP</th><th style="width:42px;">Curr...</th><th style="width:38px;">Dis...</th><th style="width:24px;"></th></tr></thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ <div class="sale-cart-total-bar">
+ <span>ယူနစ်စုစုပေါင်း:</span>
+ <input type="text" id="sale-cart-total-units" value="0" readonly />
+ </div>
+ <div class="sale-pro-footer" style="position:relative;">
+ <div class="btn-group">
+ <button class="btn-win btn-green" id="btn-sale-save">💾 သိမ်းရန်</button>
+ <div style="position:relative;display:inline-block;">
+ <button type="button" class="btn-win" id="btn-sale-misc">🧹 အထွေထွေ ▾</button>
+ <div id="sale-misc-menu" class="hidden" style="position:absolute;bottom:100%;left:0;margin-bottom:4px;background:#f8fafc;border:1px solid #7f9db9;box-shadow:0 4px 14px rgba(0,0,0,0.25);min-width:210px;z-index:9999;padding:4px 0;font-size:12px;">
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-print" /> 🖨️ ပရင့်ထုတ်</label>
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-viber" /> 📲 Viber ဖြင့်ပို့ရန်</label>
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-telegram" /> ✈️ Telegram ဖြင့်ပို့ရန်</label>
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-phone" /> 💬 ဖုန်းဖြင့်ပို့ရန် (SMS)</label>
+ <div style="border-top:1px solid #d5e0ed;margin:3px 0;"></div>
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-hide-ended" /> ပွဲပြီးဖျောက်</label>
+ <label class="misc-item" style="display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;"><input type="checkbox" id="misc-chk-hide-time" /> ⏰ အချိန်ဖြင့်ဖျောက်</label>
+ <div style="border-top:1px solid #d5e0ed;margin:3px 0;"></div>
+ <div class="misc-item" id="misc-act-clear" style="padding:5px 12px;cursor:pointer;color:#b91c1c;">🧹 စလစ်ရှင်းမည် (Clear)</div>
+ </div>
+ </div>
+ <button class="btn-win" data-close="sale">❌ ထွက်ရန်</button>
+ <button type="button" class="btn-win" id="btn-sale-sound" title="Sound On/Off" style="padding:3px 7px;font-size:14px;background:#0b4db8;color:#fff;border-color:#0b4db8;">🔊</button>
+ </div>
+ <div class="sale-footer-right-stack">
+ <label style="display:flex;align-items:center;gap:4px;white-space:nowrap;"><input type="checkbox" id="sale-allow-odd-edit" /> ပေါက်ကြေးပြင်ခွင့်ပြု</label>
+ <div style="display:flex;align-items:center;gap:5px;white-space:nowrap;">
+ <span>အသင်းအရေအတွက်</span>
+ <input type="text" id="sale-match-count-box" value="0" readonly style="width:46px;text-align:right;font-weight:bold;padding:1px 5px;border:1px solid var(--win-border);background:#fff;height:20px;" />
+ <strong id="sale-match-count" class="hidden">0</strong>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="sale-pro-right">
+ <div class="grid-wrap">
+ <table class="data-grid" id="grid-sale-odds">
+ <thead><tr><th style="width:58px;">Time</th><th style="width:60px;">HDP</th><th style="width:96px;">Home Team</th><th style="width:96px;">Away Team</th><th style="width:54px;">O/U</th><th style="width:42px;">Over</th><th style="width:42px;">Under</th><th style="width:66px;">Body Ex...</th><th style="width:68px;">Total G...</th><th style="width:36px;">G</th></tr></thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ <div class="sale-rec-bar">
+ <span id="sale-record-indicator">Record 0 of 0</span>
+ <span style="margin-left:auto;color:#5a708c;">(အပေါ်/အောက် မျှားခလုတ်ဖြင့် ရွေးနိုင်ပါသည်)</span>
+ </div>
+ </div>
+ </div>
+ <input type="hidden" id="sale-match-no" value="" />
+ <input type="hidden" id="sale-side" value="home" />
+ </div>
+ </section>
+
+ <!-- Embedded Full View for ပြင်ဖျက်မှတ်တမ်း (Edit/Delete Audit Log) -->
+ <section class="mdi-win embedded-full hidden" id="win-audit">
+ <div class="mdi-titlebar"><span>ပြင်ဖျက်မှတ်တမ်း - Soccer Sale Pro [CLIENT]</span><button class="win-close-btn" data-close="audit">✕</button></div>
+ <div class="mdi-body">
+ <div style="background:linear-gradient(180deg,#4a79b8 0%,#2d588f 100%);color:#fff;text-align:center;font-weight:bold;padding:4px 0;font-size:13px;">ပြင်ဖျက်မှတ်တမ်း (Delete / Edit History)</div>
+ <div class="grid-wrap">
+ <table class="data-grid" id="grid-audit">
+ <thead>
+ <tr>
+ <th style="width:10%;">အပတ်စဉ်</th>
+ <th style="width:10%;">အချိန်</th>
+ <th style="width:10%;">အမျိုးအစား</th>
+ <th style="width:10%;">ထိုးသား</th>
+ <th style="width:8%;">စလစ်</th>
+ <th style="width:24%;">ပွဲစဉ် / အသေးစိတ်</th>
+ <th style="width:10%;">ယူနစ်</th>
+ <th style="width:10%;">ကျသင့်ငွေ</th>
+ <th style="width:8%;">ပေးငွေ</th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ <div class="footer-actions between">
+ <button class="btn-win" id="btn-audit-refresh">🔄 ပြန်ဖတ်မည်</button>
+ <button class="btn-win" data-close="audit">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- Embedded Full View for စလစ်များ (Slips) matching screenshot -->
+ <section class="mdi-win sale-fullscreen hidden" id="win-slips">
+ <div class="mdi-titlebar"><span>Slips</span><button class="win-close-btn" data-close="slips">✕</button></div>
+ <div class="mdi-body" style="padding:4px 6px;gap:4px;background:#b9d1ea;">
+ <div class="slips-pro-toolbar" style="display:flex;align-items:stretch;gap:4px;background:linear-gradient(180deg,#5b8ac2 0%,#3a669e 100%);padding:4px 6px;border-radius:3px;border:1px solid #2b4f7d;flex-wrap:nowrap;">
+ <div style="display:flex;flex-direction:column;gap:2px;min-width:125px;">
+ <span style="color:#fff;font-size:11.5px;font-weight:bold;text-align:center;">အပတ်စဉ်</span>
+ <select id="slips-round" style="height:24px;font-size:12px;border:1px solid #7f9db9;background:#fff;"></select>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:2px;min-width:105px;">
+ <span style="color:#fff;font-size:11.5px;font-weight:bold;text-align:center;">စက်များ</span>
+ <select id="slips-machine" style="height:24px;font-size:12px;border:1px solid #7f9db9;background:#fff;"><option value="M1">M1</option></select>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:2px;min-width:105px;">
+ <span style="color:#fff;font-size:11.5px;font-weight:bold;text-align:center;">စက်ကိုင်များ</span>
+ <select id="slips-operator" style="height:24px;font-size:12px;border:1px solid #7f9db9;background:#fff;"><option value="1">1</option></select>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:2px;min-width:140px;">
+ <span style="color:#fff;font-size:11.5px;font-weight:bold;text-align:center;">ထိုးသား/ဒိုင်များ</span>
+ <select id="slips-agent" style="height:24px;font-size:12px;border:1px solid #7f9db9;background:#fff;"></select>
+ </div>
+ <input type="hidden" id="slips-no-filter" value="" />
+ <div style="display:flex;align-items:center;gap:6px;margin-left:8px;">
+ <button type="button" class="btn-win" id="btn-slips-print" style="height:44px;min-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>🖨️</span><span>ပရင့်ထုတ်</span></button>
+ <button type="button" class="btn-win" id="btn-slips-sms" style="height:44px;min-width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>💬</span><span>Send Phone</span></button>
+ <button type="button" class="btn-win btn-purple" id="btn-slips-viber" style="height:44px;min-width:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>📲</span><span>Viber</span></button>
+ <button type="button" class="btn-win btn-blue" id="btn-slips-telegram" style="height:44px;min-width:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>✈️</span><span>Telegram</span></button>
+ <button type="button" class="btn-win btn-red" id="btn-slips-delete" style="height:44px;min-width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>🗑️</span><span>ဖျက်ရန်</span></button>
+ <button type="button" class="btn-win" data-close="slips" style="height:44px;min-width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;padding:2px 6px;"><span>❌</span><span>ထွက်ရန်</span></button>
+ </div>
+ <button type="button" class="hidden" id="btn-slips-refresh">ရှာမည်</button>
+ </div>
+
+ <div style="background:linear-gradient(180deg,#4a79b8 0%,#2d588f 100%);color:#fff;text-align:center;font-weight:bold;padding:3px 0;font-size:12.5px;border:1px solid #2b4f7d;border-bottom:none;">စလစ်များ</div>
+ <div class="grid-wrap" style="flex:1;min-height:140px;">
+ <table class="data-grid" id="grid-slips-master">
+ <thead>
+ <tr>
+ <th style="width:8.5%;">အပတ်စဉ်</th>
+ <th style="width:7.5%;">အချိန်</th>
+ <th style="width:9%;">ထိုးသား / ဒိုင်</th>
+ <th style="width:6.5%;">စလစ်နံပါတ်</th>
+ <th style="width:8.5%;">ယူနစ်ပေါင်း</th>
+ <th style="width:9.5%;">ကျသင့်ငွေ</th>
+ <th style="width:8.5%;">ပေးငွေ</th>
+ <th style="width:9.5%;">ကျန်ငွေ</th>
+ <th style="width:11%;">စလစ်ထုတ်အရေအတွက်</th>
+ <th style="width:5.5%;">စက်ကိုင်</th>
+ <th style="width:4.5%;">စက်</th>
+ <th style="width:7.5%;">Money User</th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ <tfoot><tr id="slips-totals-row"></tr></tfoot>
+ </table>
+ </div>
+
+ <div style="background:linear-gradient(180deg,#4a79b8 0%,#2d588f 100%);color:#fff;text-align:center;font-weight:bold;padding:3px 0;font-size:12.5px;border:1px solid #2b4f7d;border-bottom:none;margin-top:2px;">စလစ်</div>
+ <div class="grid-wrap" style="flex:1.15;min-height:160px;">
+ <table class="data-grid" id="grid-slips-detail">
+ <thead>
+ <tr>
+ <th style="width:26%;">ပွဲစဉ်</th>
+ <th style="width:14%;">အသင်း</th>
+ <th style="width:9%;">အမျိုးအစား</th>
+ <th style="width:3%;"></th>
+ <th style="width:7.5%;">ယူနစ်</th>
+ <th style="width:7%;">ဂိုးကျော</th>
+ <th style="width:7%;"> ( + | - ) </th>
+ <th style="width:10.5%;">အနိုင်/အရှုံး ယူနစ်</th>
+ <th style="width:9%;">လက်ရှိဂိုးရလဒ်</th>
+ <th style="width:7%;">ကော်</th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </div>
+ </section>
+
+ <!-- Embedded Full View for ထိုးသားများ (Member/Customer List matching m1-m12.PNG) -->
+ <section class="mdi-win embedded-full hidden" id="win-agents">
+ <div class="mdi-titlebar"><span>Member List - Soccer Sale Pro [CLIENT]</span><button class="win-close-btn" data-close="agents">✕</button></div>
+ <div class="mdi-body">
+ <div class="team-filter-box" style="padding:4px 8px;">
+ <div class="team-search-inputs">
+ <label>Name: <input type="text" id="agent-search-name" placeholder="ရှာရန်..." style="width:220px;" /></label>
+ </div>
+ </div>
+ <div class="grid-wrap">
+ <table class="data-grid" id="grid-agents">
+ <thead>
+ <tr>
+ <th style="width:52px;">No.</th>
+ <th style="width:180px;">Name</th>
+ <th style="width:60px;">ဒိုင်</th>
+ <th style="width:110px;">Credit Limit</th>
+ <th style="width:140px;">SMS Tel</th>
+ <th style="width:160px;">Email</th>
+ <th>Address</th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ <div class="footer-actions right">
+ <button class="btn-win btn-green" id="btn-agent-add">➕ အသစ်</button>
+ <button class="btn-win" id="btn-agent-edit">✏️ ပြင်ရန်</button>
+ <button class="btn-win btn-red" id="btn-agent-del">🚫 ဖျက်ရန်</button>
+ <button class="btn-win" data-close="agents">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </section>
+
+ <!-- Commission / Discount Window matching Image 2 -->
+ <section class="mdi-win hidden" id="win-commission" style="top:50%;left:50%;transform:translate(-50%,-50%);width:540px;height:430px;z-index:450;">
+ <div class="mdi-titlebar"><span>Discount</span><button class="win-close-btn" data-close="commission">✕</button></div>
+ <div class="mdi-body split-two" style="padding:8px;gap:12px;background:#e8f1fb;">
+ <div class="split-left" style="flex:0 0 210px;border:1px solid #8eaed3;background:#fff;display:flex;flex-direction:column;">
+ <div style="background:linear-gradient(180deg,#d8e6f6,#b8d3f2);padding:5px 8px;font-weight:bold;border-bottom:1px solid #7d9ec4;text-align:center;">အမည်</div>
+ <div id="comm-member-list" style="flex:1;overflow-y:auto;"></div>
+ </div>
+ <div class="split-right" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 6px;">
+ <div style="display:flex;flex-direction:column;gap:14px;">
+ <input type="hidden" id="comm-selected-id" />
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">ကော် ( ဘော်ဒီ ) <input type="number" step="0.5" id="comm-body" value="0" style="width:110px;text-align:right;padding:4px 6px;border:1px solid #7f9db9;background:#fff;" /></label>
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">ကော် ( ဂိုးပေါင်း ) <input type="number" step="0.5" id="comm-goal" value="0" style="width:110px;text-align:right;padding:4px 6px;border:1px solid #7f9db9;background:#fff;" /></label>
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">အကောက် <input type="number" step="0.5" id="comm-tax" value="0" style="width:110px;text-align:right;padding:4px 6px;border:1px solid #7f9db9;background:#fff;" /></label>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;margin-bottom:12px;">
+ <button class="btn-win" id="btn-comm-save" style="width:140px;padding:7px 12px;text-align:left;">💾 သိမ်းရန်</button>
+ <button class="btn-win" id="btn-comm-apply-all" style="width:140px;padding:7px 12px;text-align:left;">🔄 အားလုံးပြင်</button>
+ <button class="btn-win" data-close="commission" style="width:140px;padding:7px 12px;text-align:left;">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <section class="mdi-win hidden" id="win-broadcast" style="top:18px;left:32px;width:940px;height:530px;">
+ <div class="mdi-titlebar"><span>ပေါက်ကြေးပို့ရန် (Viber / Phone SMS)</span><button class="win-close-btn" data-close="broadcast">✕</button></div>
+ <div class="mdi-body split-two">
+ <div class="split-left">
+ <h4>၁။ ပေးပို့မည့်သူများ ရွေးချယ်ပါ</h4>
+ <div class="grid-wrap"><table class="data-grid" id="grid-bc-agents"><thead><tr><th><input type="checkbox" id="bc-check-all-agents" checked /></th><th>Code</th><th>အမည်</th><th>Phone / Viber</th><th>Comm</th></tr></thead><tbody></tbody></table></div>
+ <h4>၂။ ပို့မည့်ပွဲစဉ်များ ရွေးချယ်ပါ</h4>
+ <div class="grid-wrap"><table class="data-grid" id="grid-bc-matches"><thead><tr><th><input type="checkbox" id="bc-check-all-matches" checked /></th><th>No.</th><th>ပွဲစဉ်</th><th>HDP</th><th>O/U</th></tr></thead><tbody></tbody></table></div>
+ </div>
+ <div class="split-right">
+ <h4>၃။ ပို့မည့်စာသား Preview (Myanmar Unicode)</h4>
+ <textarea id="bc-preview-text" rows="15"></textarea>
+ <div class="bc-send-panel">
+ <label>ပို့မည့်သူ ရွေးရန်: <select id="bc-target-agent"></select></label>
+ <div class="btn-group wrap">
+ <button class="btn-win" id="btn-bc-copy">📋 Copy စာသား</button>
+ <button class="btn-win btn-purple" id="btn-bc-viber">📲 Viber ဖြင့်ပို့မည်</button>
+ <button class="btn-win btn-blue" id="btn-bc-sms">💬 Phone SMS ဖြင့်ပို့မည်</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <section class="mdi-win hidden" id="win-ledger" style="top:24px;left:48px;width:820px;height:450px;">
+ <div class="mdi-titlebar"><span>စာရင်းချုပ် (Ledger)</span><button class="win-close-btn" data-close="ledger">✕</button></div>
+ <div class="mdi-body">
+ <div class="grid-wrap"><table class="data-grid" id="grid-ledger"><thead><tr><th>ကိုယ်စားလှယ်</th><th>ဘောင်ချာ</th><th>ယူနစ်</th><th>စုစုပေါင်း</th><th>ကော်မရှင်</th><th>ကျသင့်ငွေ</th><th>လျော်ငွေ</th><th>အသားတင် (+/-)</th></tr></thead><tbody></tbody></table></div>
+ <div class="footer-actions right"><button class="btn-win" id="btn-ledger-refresh">🔄 ပြန်တွက်မည်</button><button class="btn-win" data-close="ledger">❌ ပိတ်ရန်</button></div>
+ </div>
+ </section>
+
+ <section class="mdi-win hidden" id="win-clients" style="top:30px;left:60px;width:600px;height:340px;">
+ <div class="mdi-titlebar"><span>စက်နေရာနှင့် ဖုန်းချိတ်ဆက်မှု</span><button class="win-close-btn" data-close="clients">✕</button></div>
+ <div class="mdi-body">
+ <div class="info-card">
+ <p><strong>💻 PC URL:</strong> <code>http://localhost:3000</code></p>
+ <p><strong>📱 Phone (Wi-Fi တူတူ):</strong> <code id="info-lan-url"></code></p>
+ <p>အပြင် (4G/5G) မှသုံးရန် <strong>Tailscale</strong> (သို့) <strong>Cloudflare Tunnel</strong> ဖြင့် Port <code>3000</code> ကို ချိတ်သုံးနိုင်ပါသည်။</p>
+ </div>
+ <div class="footer-actions right"><button class="btn-win" data-close="clients">❌ ပိတ်ရန်</button></div>
+ </div>
+ </section>
+
+ <section class="mdi-win hidden" id="win-settings" style="top:30px;left:70px;width:500px;height:340px;">
+ <div class="mdi-titlebar"><span>Settings</span><button class="win-close-btn" data-close="settings">✕</button></div>
+ <div class="mdi-body">
+ <div class="form-stack">
+ <label>Admin User: <input type="text" id="set-user" /></label>
+ <label>Admin Password: <input type="password" id="set-pass" /></label>
+ <label>Unit Price: <input type="number" id="set-unit-price" /></label>
+ <label>Default Body Comm (%): <input type="number" step="0.5" id="set-body-comm" /></label>
+ <label>Default Goal Comm (%): <input type="number" step="0.5" id="set-goal-comm" /></label>
+ </div>
+ <div class="footer-actions right"><button class="btn-win btn-green" id="btn-settings-save">💾 သိမ်းမည်</button><button class="btn-win" data-close="settings">❌ ပိတ်ရန်</button></div>
+ </div>
+ </section>
+
+ <!-- Compact Match Entry Full View -->
+ <section class="mdi-win embedded-full hidden" id="win-match-entry" style="z-index: 500;">
+ <div class="mdi-titlebar"><span>Match</span><button class="win-close-btn" id="btn-match-entry-close">✕</button></div>
+ <div class="mdi-body" style="padding: 6px;">
+ <div class="match-entry-layout">
+ <div class="match-entry-left">
+ <input type="hidden" id="m-match-id" />
+ <fieldset class="win-group">
+ <legend>Match Detail</legend>
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">လိဂ် <select id="m-match-league" style="width:178px;padding:2px;font-size:12px;"><option value="--အားလုံး--">--အားလုံး--</option><option value="ဘောလုံးပွဲ">ဘောလုံးပွဲ</option></select></label>
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">နေ့စွဲ
+ <div class="dt-seg-group">
+ <input type="text" id="m-dt-day" class="dt-seg d2 dt-nav" maxlength="2" tabindex="1" /> /
+ <input type="text" id="m-dt-month" class="dt-seg d2 dt-nav" maxlength="2" tabindex="2" /> /
+ <input type="text" id="m-dt-year" class="dt-seg d4 dt-nav" maxlength="4" tabindex="3" />
+ </div>
+ </label>
+ <label style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">အချိန်
+ <div class="dt-seg-group">
+ <input type="text" id="m-tm-hour" class="dt-seg d2 dt-nav" maxlength="2" value="12" tabindex="4" /> :
+ <input type="text" id="m-tm-min" class="dt-seg d2 dt-nav" maxlength="2" value="00" tabindex="5" /> :
+ <input type="text" id="m-tm-sec" class="dt-seg d2 dt-nav" maxlength="2" value="00" tabindex="6" />
+ <select id="m-tm-ampm" class="dt-seg ampm dt-nav" tabindex="7"><option value="AM">AM</option><option value="PM">PM</option></select>
+ </div>
+ </label>
+ </fieldset>
+ <div class="team-vs-row">
+ <div><label>အိမ်ကွင်း</label><select id="m-match-home" style="padding:2px;font-size:12px;" tabindex="8"></select></div>
+ <span class="vs-badge">VS</span>
+ <div><label>အဝေးကွင်း</label><select id="m-match-away" style="padding:2px;font-size:12px;" tabindex="9"></select></div>
+ </div>
+ <fieldset class="win-group">
+ <legend>Myanmar Odd Details</legend>
+ <div class="odd-input-row"><span>ဘော်ဒီပေါက်ကြေး</span><div style="display:flex;gap:3px;"><input type="number" id="m-match-hdp-g" value="0" min="0" style="width:48px;padding:2px;font-size:12px;" tabindex="10" /><input type="number" id="m-match-hdp-j" value="0" min="-100" max="100" style="width:58px;padding:2px;font-size:12px;" tabindex="11" /></div></div>
+ <div class="odd-input-row"><span>ဂိုးပေါင်းပေါက်ကြေး</span><div style="display:flex;gap:3px;"><input type="number" id="m-match-ou-g" value="0" min="0" style="width:48px;padding:2px;font-size:12px;" tabindex="12" /><input type="number" id="m-match-ou-j" value="0" min="-100" max="100" style="width:58px;padding:2px;font-size:12px;" tabindex="13" /></div></div>
+ <div style="display:flex;gap:12px;margin-top:2px;font-size:12px;">
+ <label><input type="checkbox" id="m-fav-home" checked tabindex="14" /> အိမ်ကွင်းအပေါ်</label>
+ </div>
+ </fieldset>
+ <div style="display:flex;gap:12px;padding:0 2px;font-size:12px;">
+ <label><input type="checkbox" id="m-match-cancel" tabindex="15" /> ပွဲစဉ်ပိတ်</label>
+ <label><input type="checkbox" id="m-match-show-mm" checked tabindex="16" /> Show Myanmar</label>
+ </div>
+ <div class="match-entry-actions">
+ <button class="btn-win" id="btn-m-match-save" style="flex:1;padding:6px;" tabindex="17">💾 သိမ်းရန်</button>
+ <button class="btn-win" id="btn-m-match-cancel" style="flex:1;padding:6px;" tabindex="18">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ <div class="match-entry-right">
+ <div class="match-entry-right-bar">
+ <input type="text" id="match-browser-url" placeholder="https://..." value="https://www.livescore.com" />
+ <button class="btn-win" onclick="window.open(document.getElementById('match-browser-url').value || 'https://www.livescore.com','_blank')">Go</button>
+ </div>
+ <div class="browser-notice" style="margin-top:40px;">
+ <p>ပေါက်ကြေးနှင့် ပွဲစဉ်များကို ဘယ်ဘက်တွင် ရွေးချယ်ဖြည့်သွင်းပြီး <strong>သိမ်းရန်</strong> ကိုနှိပ်ပါ။</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
+ </main>
+ </div>
+
+ <div id="mobile-shell" class="hidden">
+ <header class="mob-header">
+ <div>⚽ mBet (Phone)</div>
+ <div class="mob-header-actions"><select id="mob-round-select"></select><button id="btn-toggle-desktop" class="btn-mini">💻 PC</button></div>
+ </header>
+ <div id="mob-content" class="mob-content"></div>
+ <nav class="mob-nav">
+ <button class="mob-tab active" data-mob="matches">📋 ပွဲစဉ်</button>
+ <button class="mob-tab" data-mob="broadcast">📲 ပို့ရန်</button>
+ <button class="mob-tab" data-mob="sale">⚽ ရောင်း</button>
+ <button class="mob-tab" data-mob="slips">🧾 စလစ်</button>
+ <button class="mob-tab" data-mob="agents">👤 လူစာရင်း</button>
+ </nav>
+ </div>
+
+ <div id="modal-backdrop" class="modal-backdrop hidden">
+ <!-- Inline Quick Odd Edit Modal (click HDP/O/U in MatchList) -->
+ <div class="win-dialog modal-box hidden" id="modal-quick-odd" style="width: 340px;">
+ <div class="win-titlebar"><span id="qo-title">ပေါက်ကြေးပြင်ရန်</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body">
+ <input type="hidden" id="qo-match-id" />
+ <input type="hidden" id="qo-type" />
+ <div id="qo-match-label" style="font-weight:bold;color:#1b4f8a;text-align:center;"></div>
+ <label>ဂိုးအရေအတွက် (Goal): <input type="number" id="qo-goal" min="0" style="width:90px;" /></label>
+ <label>ကြေး / အလျော်အစား (Juice): <input type="number" id="qo-juice" min="-100" max="100" style="width:90px;" /></label>
+ <label id="qo-fav-row"><input type="checkbox" id="qo-fav-home" /> အိမ်ကွင်းအပေါ် (Home Fav)</label>
+ </div>
+ <div class="modal-footer">
+ <button class="btn-win btn-green" id="btn-qo-save">💾 သိမ်းမည်</button>
+ <button class="btn-win" onclick="closeModal()">Cancel</button>
+ </div>
+ </div>
+
+ <!-- Custom Confirm Dialog (Soccer Sale Pro - Are you sure to delete?) -->
+ <div class="confirm-box hidden" id="modal-confirm">
+ <div class="confirm-titlebar">
+ <span>Soccer Sale Pro</span>
+ <button class="win-close-btn" style="border:none;background:transparent;" id="btn-confirm-x">✕</button>
+ </div>
+ <div class="confirm-content">
+ <div class="confirm-q-icon">?</div>
+ <div id="confirm-msg">Are you sure to delete?</div>
+ </div>
+ <div class="confirm-footer">
+ <button class="confirm-btn primary" id="btn-confirm-yes">Yes</button>
+ <button class="confirm-btn" id="btn-confirm-no">No</button>
+ </div>
+ </div>
+
+ <!-- Agent Slips History Modal (opened by "..." button next to ထိုးသား/ဒိုင်) -->
+ <div class="win-dialog modal-box hidden" id="modal-agent-slips" style="width: 680px; max-width: 96vw;">
+ <div class="win-titlebar"><span id="mas-title">ထိုးသား၏ လောင်းထားသော စာရင်း</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body" style="max-height: 60vh; overflow: auto;">
+ <div class="grid-wrap">
+ <table class="data-grid" id="grid-agent-slips-popup">
+ <thead><tr><th>စလစ်</th><th>အချိန်</th><th>ပွဲစဉ်</th><th>အသင်း/ရွေးချယ်မှု</th><th>ယူနစ်</th><th>ပေါက်ကြေး</th><th>အမျိုးအစား</th></tr></thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </div>
+ <div class="modal-footer">
+ <button class="btn-win" onclick="closeModal()">❌ ပိတ်ရန်</button>
+ </div>
+ </div>
+
+ <!-- Printer Setting Modal (Centered, fixed overflow & select text clipping) -->
+ <div class="win-dialog modal-box hidden" id="modal-printer-setting" style="width:760px;max-width:95vw;background:#e6eff9;border:2px solid #5983b5;overflow:hidden;">
+ <div class="win-titlebar"><span>Printer Setting</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="ps-modal-body" style="display:flex;flex-direction:row;gap:10px;padding:10px;background:#dce9f8;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box;">
+ <!-- Left: Slip Format (Teal/Cyan panel) -->
+ <div style="flex:0 0 365px;max-width:49%;background:#59c3c6;border:1px solid #4c9fa1;padding:10px;display:flex;flex-direction:column;gap:7px;border-radius:3px;overflow:hidden;box-sizing:border-box;">
+ <div style="font-weight:bold;color:#0e3d47;font-size:13px;line-height:1.2;">Slip Format</div>
+
+ <!-- Row 1: Company -->
+ <div style="display:flex;align-items:center;gap:4px;font-size:12px;width:100%;">
+ <span style="width:58px;flex:0 0 58px;"></span>
+ <select id="ps-fmt-company" style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Company</option><option>None</option></select>
+ <button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button>
+ <span style="width:98px;flex:0 0 98px;"></span>
+ </div>
+
+ <!-- Row 2: Customer | Term -->
+ <div style="display:flex;align-items:center;gap:4px;font-size:12px;width:100%;">
+ <span style="width:58px;flex:0 0 58px;color:#0e3d47;white-space:nowrap;">Customer</span>
+ <select id="ps-fmt-customer" style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Customer</option><option>None</option></select>
+ <button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button>
+ <span style="width:34px;flex:0 0 34px;color:#0e3d47;white-space:nowrap;">Term</span>
+ <select id="ps-fmt-term" style="flex:0 0 62px;width:62px;height:26px;line-height:22px;padding:1px 3px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Term</option><option>None</option></select>
+ </div>
+
+ <!-- Row 3: Time | Copy -->
+ <div style="display:flex;align-items:center;gap:4px;font-size:12px;width:100%;">
+ <span style="width:58px;flex:0 0 58px;color:#0e3d47;white-space:nowrap;">Time</span>
+ <select id="ps-fmt-time" style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Time</option><option>None</option></select>
+ <button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button>
+ <span style="width:34px;flex:0 0 34px;color:#0e3d47;white-space:nowrap;">Copy</span>
+ <select id="ps-fmt-copy" style="flex:0 0 62px;width:62px;height:26px;line-height:22px;padding:1px 3px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Copy</option><option>None</option></select>
+ </div>
+
+ <!-- Row 4: Slip | Machine -->
+ <div style="display:flex;align-items:center;gap:4px;font-size:12px;width:100%;">
+ <span style="width:58px;flex:0 0 58px;color:#0e3d47;white-space:nowrap;">Slip</span>
+ <select id="ps-fmt-slip" style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Slip</option><option>None</option></select>
+ <button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button>
+ <span style="width:48px;flex:0 0 48px;color:#0e3d47;white-space:nowrap;">Machine</span>
+ <select id="ps-fmt-machine" style="flex:0 0 48px;width:48px;height:26px;line-height:22px;padding:1px 2px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>M1</option><option>None</option></select>
+ </div>
+
+ <div style="border-top:1px solid #4c9fa1;margin-top:4px;padding-top:7px;display:flex;flex-direction:column;gap:5px;width:100%;">
+ <div style="display:flex;align-items:center;gap:4px;width:100%;"><select style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>Total Units</option><option>None</option></select><button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button></div>
+ <div style="display:flex;align-items:center;gap:4px;width:100%;"><select style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>None</option><option>Total Units</option></select><button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button></div>
+ <div style="display:flex;align-items:center;gap:4px;width:100%;"><select style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>None</option><option>Total Units</option></select><button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button></div>
+ <div style="display:flex;align-items:center;gap:4px;width:100%;"><select style="flex:1 1 auto;min-width:0;width:auto;height:26px;line-height:22px;padding:1px 4px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;"><option>None</option><option>Total Units</option></select><button type="button" class="btn-mini ps-font-btn" style="flex:0 0 24px;width:24px;height:26px;padding:0;color:#c00;font-weight:bold;">a</button></div>
+ </div>
+ </div>
+
+ <!-- Right: Printer & Position -->
+ <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:6px 4px;overflow:hidden;box-sizing:border-box;">
+ <div style="display:grid;grid-template-columns:115px minmax(0,1fr);gap:10px 8px;align-items:center;font-size:12.5px;width:100%;">
+ <label style="text-align:right;white-space:nowrap;">Company Name :</label>
+ <input type="text" id="ps-company-name" value="EURO" style="width:100%;min-width:0;height:26px;padding:2px 6px;border:1px solid #7f9db9;background:#fff;box-sizing:border-box;" />
+ <label style="text-align:right;white-space:nowrap;">Slip Printer :</label>
+ <select id="ps-slip-printer" style="width:100%;min-width:0;height:26px;padding:2px 6px;border:1px solid #7f9db9;background:#fff;box-sizing:border-box;"><option>POS-80 (copy 1)</option><option>Canon LBP2900</option></select>
+ <label style="text-align:right;white-space:nowrap;">Report Printer :</label>
+ <select id="ps-report-printer" style="width:100%;min-width:0;height:26px;padding:2px 6px;border:1px solid #7f9db9;background:#fff;box-sizing:border-box;"><option>Canon LBP2900</option><option>POS-80 (copy 1)</option></select>
+ </div>
+
+ <fieldset class="win-group" style="margin-top:12px;padding:10px;width:100%;box-sizing:border-box;">
+ <legend>Slip Position</legend>
+ <div style="display:grid;grid-template-columns:145px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:12px;width:100%;">
+ <span style="text-align:right;white-space:nowrap;">Slip Width :</span>
+ <input type="number" id="ps-width" value="50" style="width:100%;min-width:0;height:26px;padding:2px 6px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;" />
+ <span></span>
+ <span style="text-align:right;white-space:nowrap;">Upper Left Corner (x,y) :</span>
+ <input type="number" id="ps-x" value="10" style="width:100%;min-width:0;height:26px;padding:2px 6px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;" />
+ <input type="number" id="ps-y" value="10" style="width:100%;min-width:0;height:26px;padding:2px 6px;background:#fff;border:1px solid #7f9db9;box-sizing:border-box;" />
+ </div>
+ </fieldset>
+
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap;">
+ <button type="button" class="btn-win" id="btn-ps-reset-font" style="padding:6px 10px;white-space:nowrap;">Reset Default Font</button>
+ <button type="button" class="btn-win btn-green" id="btn-ps-update" style="padding:6px 12px;white-space:nowrap;">🔄 Update</button>
+ <button type="button" class="btn-win" onclick="closeModal()" style="padding:6px 12px;white-space:nowrap;">❌ Exit</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Font Dialog Modal (matching Image 2) -->
+ <div class="win-dialog modal-box hidden" id="modal-font-dialog" style="width:460px;z-index:9999;">
+ <div class="win-titlebar"><span>Font</span><button class="win-close-btn" id="btn-font-x">✕</button></div>
+ <div class="modal-body" style="gap:8px;background:#f0f0f0;">
+ <div style="display:grid;grid-template-columns:1.35fr 1fr 0.7fr;gap:8px;">
+ <div>
+ <div style="font-size:12px;margin-bottom:3px;">Font:</div>
+ <input type="text" id="fd-font-val" value="Microsoft Sans Serif" readonly style="width:100%;margin-bottom:4px;background:#fff;" />
+ <select id="fd-font-list" size="6" style="width:100%;background:#fff;">
+ <option value="Microsoft Sans Serif" selected>Microsoft Sans Serif</option>
+ <option value="Microsoft Tai Le">Microsoft Tai Le</option>
+ <option value="Microsoft Uighur">Microsoft Uighur</option>
+ <option value="Microsoft YaHei">Microsoft YaHei</option>
+ <option value="Microsoft YaHei UI">Microsoft YaHei UI</option>
+ <option value="Times New Roman">Times New Roman</option>
+ <option value="Pyidaungsu">Pyidaungsu</option>
+ <option value="Myanmar Text">Myanmar Text</option>
+ </select>
+ </div>
+ <div>
+ <div style="font-size:12px;margin-bottom:3px;">Font style:</div>
+ <input type="text" id="fd-style-val" value="Regular" readonly style="width:100%;margin-bottom:4px;background:#fff;" />
+ <select id="fd-style-list" size="6" style="width:100%;background:#fff;">
+ <option value="normal" selected>Regular</option>
+ <option value="italic">Oblique</option>
+ <option value="bold">Bold</option>
+ <option value="bold-italic">Bold Oblique</option>
+ </select>
+ </div>
+ <div>
+ <div style="font-size:12px;margin-bottom:3px;">Size:</div>
+ <input type="text" id="fd-size-val" value="8" readonly style="width:100%;margin-bottom:4px;background:#fff;" />
+ <select id="fd-size-list" size="6" style="width:100%;background:#fff;">
+ <option value="8" selected>8</option>
+ <option value="9">9</option>
+ <option value="10">10</option>
+ <option value="11">11</option>
+ <option value="12">12</option>
+ <option value="14">14</option>
+ <option value="16">16</option>
+ </select>
+ </div>
+ </div>
+ <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:4px;">
+ <div style="display:flex;flex-direction:column;gap:8px;width:270px;">
+ <div style="display:flex;gap:12px;align-items:flex-end;">
+ <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">
+ <span style="font-weight:bold;">Effects</span>
+ <label style="justify-content:flex-start;gap:4px;"><input type="checkbox" id="fd-strike" /> Strikeout</label>
+ <label style="justify-content:flex-start;gap:4px;"><input type="checkbox" id="fd-underline" /> Underline</label>
+ </div>
+ <fieldset style="border:1px solid #ccc;padding:8px 14px;flex:1;text-align:center;background:#f0f0f0;">
+ <legend style="font-size:11px;">Sample</legend>
+ <div id="fd-sample" style="font-size:13px;">AaBbYyZz</div>
+ </fieldset>
+ </div>
+ <label style="justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;">
+ <span>Script:</span>
+ <select id="fd-script" style="width:210px;background:#fff;"><option>Western</option><option>Myanmar</option></select>
+ </label>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:6px;">
+ <button type="button" class="btn-win" id="btn-fd-ok" style="width:92px;padding:6px;">OK</button>
+ <button type="button" class="btn-win" id="btn-fd-cancel" style="width:92px;padding:6px;">Cancel</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Print Slip Receipt Layout (matching Image 6, shown on window.print()) -->
+ <div id="print-receipt-area" class="hidden" style="width:300px;margin:0 auto;padding:12px;font-family:'Times New Roman',serif;color:#000;background:#fff;">
+ <div style="text-align:center;font-size:16px;font-weight:bold;margin-bottom:8px;" id="pr-company">EURO</div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;">
+ <span id="pr-agent">Aung Maung</span>
+ <span id="pr-date">[14/12/2026]</span>
+ </div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;">
+ <span id="pr-time">6:02 PM</span>
+ <span id="pr-copy">Copy[1]</span>
+ </div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+ <span id="pr-slip">Slip: 1</span>
+ <span id="pr-host">Host[M1]</span>
+ </div>
+ <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:4px 0;display:grid;grid-template-columns:1.4fr 0.9fr 0.7fr;font-weight:bold;font-size:13px;">
+ <span>အသင်း:</span><span style="text-align:center;">ကြေး:</span><span style="text-align:right;">ယူနစ်</span>
+ </div>
+ <div id="pr-items" style="padding:4px 0;font-size:13px;"></div>
+ <div style="border-top:1px dashed #000;padding-top:6px;display:flex;justify-content:space-between;font-weight:bold;font-size:14px;">
+ <span>Total Units</span><span id="pr-total-units">0</span>
+ </div>
+ <div style="border-bottom:1px dashed #000;padding-bottom:6px;margin-top:8px;font-size:13px;">Thank You.</div>
+ </div>
+
+ <!-- Clean Database Modal (matching Image 3) -->
+ <div class="win-dialog modal-box hidden" id="modal-clean-db" style="width:450px;background:#8eaed3;">
+ <div class="win-titlebar" style="background:#3a669e;color:#fff;"><span>Clean Database</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body" style="padding:10px;gap:10px;background:#8eaed3;">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+ <div style="background:#2d588f;color:#fff;text-align:center;padding:5px;font-weight:bold;">အပတ်စဉ်မှ</div>
+ <div style="background:#2d588f;color:#fff;text-align:center;padding:5px;font-weight:bold;">အပတ်စဉ်အထိ</div>
+ <select id="cdb-from-round" style="padding:5px;background:#fff;"></select>
+ <select id="cdb-to-round" style="padding:5px;background:#fff;"></select>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px;margin-top:4px;">
+ <button type="button" class="btn-win" style="width:48px;height:48px;font-weight:bold;">...</button>
+ <button type="button" class="btn-win btn-red" id="btn-cdb-clean" style="flex:1;height:48px;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:8px;">🗄️✕ ရှင်းရန်</button>
+ <button type="button" class="btn-win" onclick="closeModal()" style="flex:0.8;height:48px;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:6px;"><span style="color:#c00;font-size:18px;">✕</span> ပိတ်</button>
+ </div>
+ <div style="background:#d9e8f5;border:1px solid #6b91d1;padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+ <div style="font-weight:bold;color:#1b2a3d;">Restore</div>
+ <div style="display:flex;gap:6px;">
+ <input type="text" id="cdb-restore-path" readonly style="flex:1;background:#eef4fb;" />
+ <button type="button" class="btn-win" id="btn-cdb-browse" style="width:90px;">Browse</button>
+ </div>
+ <div style="display:flex;gap:6px;">
+ <select id="cdb-restore-select" style="flex:1;background:#eef4fb;"><option value="">-- Backup File --</option></select>
+ <button type="button" class="btn-win" id="btn-cdb-restore" style="width:90px;">Restore</button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Date Picker Modal for New Round -->
+ <div class="win-dialog modal-box hidden" id="modal-new-round" style="width: 340px;">
+ <div class="win-titlebar"><span>အပတ်စဉ်သစ် ရက်စွဲရွေးရန်</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body">
+ <label>ရက်စွဲရွေးပါ: <input type="date" id="m-round-date-picker" /></label>
+ </div>
+ <div class="modal-footer">
+ <button class="btn-win btn-green" id="btn-m-round-ok">အသစ်ဖွင့်မည်</button>
+ <button class="btn-win" onclick="closeModal()">Cancel</button>
+ </div>
+ </div>
+
+ <div class="win-dialog modal-box hidden" id="modal-team">
+ <div class="win-titlebar"><span>Team Setup</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body">
+ <input type="hidden" id="m-team-id" />
+ <label>အသင်းအမည်(အင်္ဂလိပ်): <input type="text" id="m-team-en" /></label>
+ <label>အသင်းအမည်(မြန်မာ): <input type="text" id="m-team-mm" /></label>
+ <label>အသင်းအမည်(အင်တာနက်): <input type="text" id="m-team-net" /></label>
+ </div>
+ <div class="modal-footer"><button class="btn-win btn-green" id="btn-m-team-ok">OK</button><button class="btn-win" onclick="closeModal()">Cancel</button></div>
+ </div>
+
+ <div class="win-dialog modal-box hidden" id="modal-agent" style="width: 360px;">
+ <div class="win-titlebar"><span>Customer Setup</span><button class="win-close-btn" onclick="closeModal()">✕</button></div>
+ <div class="modal-body">
+ <input type="hidden" id="m-ag-id" />
+ <label style="display:flex;justify-content:space-between;align-items:center;">အမည် <input type="text" id="m-ag-name" style="width:210px;" /></label>
+ <label style="display:flex;justify-content:space-between;align-items:center;">မက်ဆေ့ဖုန်း <input type="text" id="m-ag-phone" style="width:210px;" /></label>
+ <fieldset class="win-group" style="margin-top:4px;">
+ <legend>အမျိုးအစား</legend>
+ <div style="display:flex;gap:24px;padding:4px 8px;">
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="radio" name="m-ag-type" value="player" id="m-ag-type-player" checked /> ထိုးသား</label>
+ <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="radio" name="m-ag-type" value="agent" id="m-ag-type-agent" /> ဒိုင်</label>
+ </div>
+ </fieldset>
+ </div>
+ <div class="modal-footer" style="justify-content:center;gap:12px;">
+ <button class="btn-win" id="btn-m-ag-save" style="padding:6px 16px;">💾 သိမ်းရန်</button>
+ <button class="btn-win" onclick="closeModal()" style="padding:6px 16px;">❌ ထွက်ရန်</button>
+ </div>
+ </div>
+ </div>
+
+ <script>
+ const state = {
+ rounds: [], currentRound: "", unitPrice: 100, settings: {}, teams: [], agents: [],
+ matches: [], slips: [], cart: [], selectedTeamId: null, selectedMatchId: null,
+ selectedAgentId: null, selectedSlipId: null, mobTab: "matches", zIndex: 10,
+ confirmCallback: null,
+ };
+
+ async function api(url, method = "GET", body = null) {
+ const opts = { method, headers: { "Content-Type": "application/json" } };
+ if (body) opts.body = JSON.stringify(body);
+ const res = await fetch(url, opts);
+ if (!res.ok) throw new Error("API Error: " + res.status);
+ return res.json();
+ }
+
+ 
+ const btnRibPrinter = document.getElementById("btn-rib-printer");
+ if (btnRibPrinter) {
+ btnRibPrinter.addEventListener("click", () => {
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-printer-setting").classList.remove("hidden");
+ });
+ }
+ document.querySelectorAll(".ps-font-btn").forEach((btn) => {
+ btn.addEventListener("click", () => {
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-font-dialog").classList.remove("hidden");
+ });
+ });
+ const fdFontList = document.getElementById("fd-font-list");
+ const fdStyleList = document.getElementById("fd-style-list");
+ const fdSizeList = document.getElementById("fd-size-list");
+ const syncFontSample = () => {
+ const f = fdFontList ? fdFontList.value : "Times New Roman";
+ const st = fdStyleList ? fdStyleList.value : "normal";
+ const sz = fdSizeList ? fdSizeList.value : "13";
+ if (document.getElementById("fd-font-val")) document.getElementById("fd-font-val").value = f;
+ if (document.getElementById("fd-style-val")) document.getElementById("fd-style-val").value = fdStyleList.options[fdStyleList.selectedIndex].text;
+ if (document.getElementById("fd-size-val")) document.getElementById("fd-size-val").value = sz;
+ const sample = document.getElementById("fd-sample");
+ if (sample) {
+ sample.style.fontFamily = `"${f}", "Pyidaungsu", serif`;
+ sample.style.fontSize = `${sz}px`;
+ sample.style.fontWeight = st.includes("bold") ? "bold" : "normal";
+ sample.style.fontStyle = st.includes("italic") ? "italic" : "normal";
+ }
+ };
+ [fdFontList, fdStyleList, fdSizeList].forEach((el) => el && el.addEventListener("change", syncFontSample));
+ const btnFdOk = document.getElementById("btn-fd-ok");
+ if (btnFdOk) {
+ btnFdOk.addEventListener("click", () => {
+ const f = fdFontList ? fdFontList.value : "Times New Roman";
+ const sz = fdSizeList ? fdSizeList.value : "13";
+ document.body.style.fontFamily = `"${f}", "Pyidaungsu", "Myanmar Text", serif`;
+ document.body.style.fontSize = `${sz}px`;
+ document.getElementById("modal-font-dialog").classList.add("hidden");
+ document.getElementById("modal-printer-setting").classList.remove("hidden");
+ });
+ }
+ const btnFdCancel = document.getElementById("btn-fd-cancel");
+ if (btnFdCancel) btnFdCancel.addEventListener("click", () => {
+ document.getElementById("modal-font-dialog").classList.add("hidden");
+ document.getElementById("modal-printer-setting").classList.remove("hidden");
+ });
+ const btnFdX = document.getElementById("btn-font-x");
+ if (btnFdX) btnFdX.addEventListener("click", () => {
+ document.getElementById("modal-font-dialog").classList.add("hidden");
+ document.getElementById("modal-printer-setting").classList.remove("hidden");
+ });
+ const btnPsReset = document.getElementById("btn-ps-reset-font");
+ if (btnPsReset) btnPsReset.addEventListener("click", () => {
+ document.body.style.fontFamily = '"Times New Roman", "Pyidaungsu", "Myanmar Text", serif';
+ document.body.style.fontSize = "13px";
+ alert("Default Font ပြန်သတ်မှတ်ပြီးပါပြီ။");
+ });
+ const btnPsUpdate = document.getElementById("btn-ps-update");
+ if (btnPsUpdate) btnPsUpdate.addEventListener("click", () => {
+ const comp = document.getElementById("ps-company-name").value || "EURO";
+ document.getElementById("pr-company").textContent = comp;
+ closeModal();
+ alert("Printer Setting သိမ်းဆည်းပြီးပါပြီ။");
+ });
+
+ function printSlipReceipt(slip) {
+ const comp = (document.getElementById("ps-company-name") && document.getElementById("ps-company-name").value) || "EURO";
+ document.getElementById("pr-company").textContent = comp;
+ if (slip) {
+ document.getElementById("pr-agent").textContent = slip.agent_code || "";
+ document.getElementById("pr-date").textContent = `[${formatDateDMY(slip.round_date)}]`;
+ document.getElementById("pr-time").textContent = slip.created_time || "";
+ document.getElementById("pr-slip").textContent = `Slip: ${slip.slip_no}`;
+ document.getElementById("pr-total-units").textContent = Number(slip.total_units || 0).toLocaleString();
+ document.getElementById("pr-items").innerHTML = (slip.items || []).map((it) => {
+ const tag = it.selection === "over" ? "[O]" : (it.selection === "under" ? "[U]" : "");
+ return `<div style="display:grid;grid-template-columns:1.4fr 0.9fr 0.7fr;padding:2px 0;"><span>${it.team_side_label || it.match_label}${tag}</span><span style="text-align:center;">${it.hdp_display || ""}</span><span style="text-align:right;">${it.units || 0}</span></div>`;
+ }).join("");
+ }
+ window.print();
+ }
+
+ 
+ const btnRibCleanDb = document.getElementById("btn-rib-clean-db");
+ if (btnRibCleanDb) {
+ btnRibCleanDb.addEventListener("click", () => {
+ const opts = (state.rounds || []).map((r) => `<option value="${r.round_date}">${formatDateDMY(r.round_date)}</option>`).join("");
+ const fromSel = document.getElementById("cdb-from-round");
+ const toSel = document.getElementById("cdb-to-round");
+ if (fromSel) { fromSel.innerHTML = opts; fromSel.value = state.currentRound; }
+ if (toSel) { toSel.innerHTML = opts; toSel.value = state.currentRound; }
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-clean-db").classList.remove("hidden");
+ });
+ }
+ const btnCdbClean = document.getElementById("btn-cdb-clean");
+ if (btnCdbClean) {
+ btnCdbClean.addEventListener("click", () => {
+ showCustomConfirm("ရွေးချယ်ထားသော အပတ်စဉ်ဒေတာများကို ရှင်းလင်းမည်လား?", async () => {
+ alert("Clean Database ပြီးပါပြီ။");
+ closeModal();
+ });
+ });
+ }
+ const btnCdbBrowse = document.getElementById("btn-cdb-browse");
+ if (btnCdbBrowse) {
+ btnCdbBrowse.addEventListener("click", () => alert("Backup ဖိုင်ရွေးချယ်ရန်"));
+ }
+ const btnCdbRestore = document.getElementById("btn-cdb-restore");
+ if (btnCdbRestore) {
+ btnCdbRestore.addEventListener("click", () => alert("Restore ပြီးပါပြီ။"));
+ }
+
+ function showCustomConfirm(msg, onYes) {
+ document.getElementById("confirm-msg").textContent = msg || "Are you sure to delete?";
+ state.confirmCallback = onYes;
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-confirm").classList.remove("hidden");
+ }
+
+ window.addEventListener("DOMContentLoaded", () => {
+ setTimeout(() => {
+ document.getElementById("splash-screen").classList.add("hidden");
+ document.getElementById("login-screen").classList.remove("hidden");
+ document.getElementById("login-user").focus();
+ }, 900);
+
+ document.getElementById("btn-login").addEventListener("click", doLogin);
+ document.getElementById("login-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+ document.getElementById("btn-login-exit").addEventListener("click", () => alert("ပိတ်ရန် Window ကို Close နှိပ်ပါ။"));
+
+ const closeConfirm = () => {
+ state.confirmCallback = null;
+ document.getElementById("modal-confirm").classList.add("hidden");
+ document.getElementById("modal-backdrop").classList.add("hidden");
+ };
+ document.getElementById("btn-confirm-no").addEventListener("click", closeConfirm);
+ document.getElementById("btn-confirm-x").addEventListener("click", closeConfirm);
+ document.getElementById("btn-confirm-yes").addEventListener("click", async () => {
+ const cb = state.confirmCallback;
+ closeConfirm();
+ if (cb) await cb();
+ });
+
+ // Auto-select on click or focus (Tab) for date/time segments
+ document.querySelectorAll(".dt-nav").forEach((el) => {
+ el.addEventListener("focus", () => el.select());
+ el.addEventListener("click", () => el.select());
+ });
+
+ // Click empty space in MatchList or Goal Score table area to clear selection
+ const matchGridWrap = document.querySelector("#win-matches .grid-wrap");
+ if (matchGridWrap) {
+ matchGridWrap.addEventListener("click", (e) => {
+ if (e.target === matchGridWrap || e.target.id === "grid-matches") {
+ state.selectedMatchId = null;
+ document.querySelectorAll("#grid-matches tbody tr").forEach((r) => r.classList.remove("selected"));
+ if (document.activeElement && document.activeElement.classList.contains("inline-odd-input")) {
+ document.activeElement.blur();
+ }
+ }
+ });
+ }
+ const scoresGridWrap = document.querySelector("#win-scores .grid-wrap");
+ if (scoresGridWrap) {
+ scoresGridWrap.addEventListener("click", (e) => {
+ if (e.target === scoresGridWrap || e.target.id === "grid-scores") {
+ document.querySelectorAll("#grid-scores tbody tr").forEach((r) => r.classList.remove("selected"));
+ }
+ });
+ }
+  document.addEventListener("pointerdown", () => {
+ if (state._audioCtx && state._audioCtx.state === "suspended") {
+ state._audioCtx.resume().catch(() => {});
+ }
+ }, { passive: true });
+ initRibbonAndMDI(); initModals(); initSaleEvents(); initBroadcastEvents(); initMobileEvents();
+ });
+
+ async function doLogin() {
+ try {
+ const username = document.getElementById("login-user").value.trim();
+ const password = document.getElementById("login-pass").value.trim();
+ const res = await api("/api/login", "POST", { username, password });
+ if (!res.ok) return alert("User Name သို့မဟုတ် Password မှားယွင်းနေပါသည်။");
+ document.getElementById("login-screen").classList.add("hidden");
+ await bootstrapData();
+ if (window.innerWidth <= 768) showMobileShell();
+ else {
+ showDesktopShell();
+ document.querySelectorAll(".mdi-win").forEach((w) => w.classList.add("hidden"));
+ }
+ } catch (e) {
+ alert("Server ချိတ်ဆက်မှု မရပါ — mbet-pro\server.js ကို အသစ်လဲပြီး start.bat ပြန်ဖွင့်ပေးပါ။");
+ }
+ }
+
+ function showDesktopShell() {
+ document.getElementById("mobile-shell").classList.add("hidden");
+ document.getElementById("main-shell").classList.remove("hidden");
+ }
+ function showMobileShell() {
+ document.getElementById("main-shell").classList.add("hidden");
+ document.getElementById("mobile-shell").classList.remove("hidden");
+ renderMobileTab();
+ }
+ function refreshMobileIfActive() {
+ if (!document.getElementById("mobile-shell").classList.contains("hidden")) renderMobileTab();
+ }
+
+ async function bootstrapData() {
+ const data = await api("/api/bootstrap");
+ state.rounds = data.rounds; state.settings = data.settings;
+ state.teams = data.teams; state.agents = data.agents;
+ state.unitPrice = Number(data.settings.unit_price || 100);
+ if (!state.currentRound && state.rounds.length) state.currentRound = state.rounds[0].round_date;
+
+ const lanUrl = `http://${data.server_info.ip}:${data.server_info.port}`;
+ document.getElementById("mobile-url-badge").textContent = `📱 ${lanUrl}`;
+ document.getElementById("info-lan-url").textContent = lanUrl;
+ document.getElementById("global-unit-price").value = state.unitPrice;
+ document.getElementById("set-user").value = state.settings.admin_user || "1";
+ document.getElementById("set-pass").value = state.settings.admin_pass || "1";
+ document.getElementById("set-unit-price").value = state.unitPrice;
+ document.getElementById("set-body-comm").value = state.settings.default_body_comm || "2";
+ document.getElementById("set-goal-comm").value = state.settings.default_goal_comm || "2";
+
+ populateRoundSelects(); populateAgentSelects();
+ await loadMatches(); renderTeamsGrid(); renderAgentsGrid(); if (typeof renderCommissionList === "function") renderCommissionList(); refreshMobileIfActive();
+ }
+
+ function populateRoundSelects() {
+ ["global-round-select", "slips-round", "mob-round-select"].forEach((id) => {
+ const el = document.getElementById(id);
+ if (!el) return;
+ el.innerHTML = state.rounds.map((r) => `<option value="${r.round_date}">${formatDateDMY(r.round_date)}</option>`).join("");
+ el.value = state.currentRound;
+ });
+ }
+
+ function populateAgentSelects() {
+ const activeAgents = state.agents.filter((a) => a.active !== false);
+ // Dropdown shows ONLY one name (no "at - at")
+ document.getElementById("sale-agent").innerHTML = activeAgents.map((a) => `<option value="${a.code || a.name}">${a.name || a.code}</option>`).join("");
+ const dl = document.getElementById("sale-agent-list");
+ if (dl) {
+ dl.innerHTML = activeAgents.map((a) => `<option value="${a.name || a.code}"></option>`).join("");
+ }
+ const agInp = document.getElementById("sale-agent-search");
+ if (agInp && activeAgents.length) {
+ // Prioritize $CASH as default
+ const cashAg = activeAgents.find((a) => (a.code || "").toUpperCase() === "$CASH" || (a.name || "").toUpperCase() === "$CASH") || activeAgents[0];
+ agInp.value = cashAg.name || cashAg.code;
+ document.getElementById("sale-agent").value = cashAg.code || cashAg.name;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(cashAg.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(cashAg.goal_comm);
+ const scInit = document.getElementById("sum-comm");
+ if (scInit) scInit.value = formatCommDisplay(cashAg.body_comm);
+ }
+ document.getElementById("slips-agent").innerHTML = `<option value="--All--">--All--</option>` + state.agents.map((a) => `<option value="${a.code}">${a.code}</option>`).join("");
+ document.getElementById("bc-target-agent").innerHTML = state.agents.filter((a) => a.phone || a.viber).map((a) => `<option value="${a.id}">${a.code} - ${a.name} (${a.phone || a.viber})</option>`).join("");
+ }
+
+  function formatOddDisplay(goal, juice, text) {
+ const g = Number(goal || 0);
+ const j = Number(juice || 0);
+ if (!isNaN(g) && !isNaN(j)) {
+ return `${g}(${j})`;
+ }
+ const s = String(text || "0(0)").trim().replace(/^D/i, "0").replace(/\(\+/g, "(");
+ return s.includes("(") ? s : `${s}(0)`;
+ }
+
+   function formatDateDMY(dStr) {
+ if (!dStr) return "";
+ const s = String(dStr).trim();
+ // Already DD/MM/YYYY if first part > 12
+ const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if (!m) return s;
+ const p1 = Number(m[1]), p2 = Number(m[2]), y = m[3];
+ if (p1 > 12) return `${String(p1).padStart(2,"0")}/${String(p2).padStart(2,"0")}/${y}`;
+ return `${String(p2).padStart(2,"0")}/${String(p1).padStart(2,"0")}/${y}`;
+ }
+
+ function formatTimeNoSec(tStr) {
+ if (!tStr) return "";
+ const m = String(tStr).match(/(\d{1,2}:\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+ if (!m) return tStr;
+ return m[2] ? `${m[1]} ${m[2].toUpperCase()}` : m[1];
+ }
+
+ function parseTimeToMinutes(tStr) {
+ if (!tStr) return 0;
+ const m = String(tStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+ if (!m) return 0;
+ let h = Number(m[1]);
+ const min = Number(m[2]);
+ const ap = (m[4] || "").toUpperCase();
+ if (ap === "PM" && h < 12) h += 12;
+ if (ap === "AM" && h === 12) h = 0;
+ return h * 60 + min;
+ }
+
+ async function loadMatches() {
+ const list = await api(`/api/matches?date=${encodeURIComponent(state.currentRound)}`);
+ list.sort((a, b) => parseTimeToMinutes(a.match_time) - parseTimeToMinutes(b.match_time));
+ list.forEach((m, idx) => {
+ m.match_no = idx + 1;
+ m.hdp_text = formatOddDisplay(m.hdp_goal, m.hdp_juice, m.hdp_text);
+ m.ou_text = formatOddDisplay(m.ou_goal, m.ou_juice, m.ou_text);
+ });
+ state.matches = list;
+ renderMatchesGrid(); renderScoresGrid(); renderSaleOddsGrid(); renderBroadcastLists(); refreshMobileIfActive();
+ }
+
+ function initRibbonAndMDI() {
+ document.querySelectorAll(".ribbon-tab").forEach((tab) => {
+ tab.addEventListener("click", () => {
+ document.querySelectorAll(".ribbon-tab").forEach((t) => t.classList.remove("active"));
+ tab.classList.add("active");
+ ["home", "reports", "settings", "other"].forEach((p) => document.getElementById(`ribbon-${p}`).classList.toggle("hidden", p !== tab.dataset.tab));
+ });
+ });
+ document.querySelectorAll("[data-open]").forEach((btn) => btn.addEventListener("click", () => openMdiWindow(btn.dataset.open)));
+ document.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", () => {
+ document.getElementById(`win-${btn.dataset.close}`).classList.add("hidden");
+ if (btn.dataset.close === "teams" || btn.dataset.close === "matches" || btn.dataset.close === "scores" || btn.dataset.close === "sale" || btn.dataset.close === "agents" || btn.dataset.close === "slips") {
+ document.getElementById("app-window-title").textContent = "⚽ Football Game [MAIN] [127.0.0.1]";
+ }
+ }));
+ document.getElementById("btn-toggle-mobile").addEventListener("click", showMobileShell);
+ document.getElementById("btn-toggle-desktop").addEventListener("click", showDesktopShell);
+
+ document.getElementById("global-round-select").addEventListener("change", async (e) => {
+ state.currentRound = e.target.value; populateRoundSelects();
+ await loadMatches(); await loadSlips(); await loadLedger();
+ });
+
+ document.getElementById("act-new-round").addEventListener("click", () => {
+ const today = new Date();
+ const yyyy = today.getFullYear();
+ const mm = String(today.getMonth() + 1).padStart(2, "0");
+ const dd = String(today.getDate()).padStart(2, "0");
+ document.getElementById("m-round-date-picker").value = `${yyyy}-${mm}-${dd}`;
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-new-round").classList.remove("hidden");
+ });
+
+ document.querySelectorAll(".mdi-win").forEach((win) => {
+ win.addEventListener("mousedown", () => { win.style.zIndex = ++state.zIndex; });
+ win.querySelector(".mdi-titlebar").addEventListener("mousedown", (e) => {
+ if (win.classList.contains("embedded-full")) return;
+ if (e.target.tagName === "BUTTON") return;
+ const sx = e.clientX - win.offsetLeft, sy = e.clientY - win.offsetTop;
+ const mv = (ev) => { win.style.left = Math.max(0, ev.clientX - sx) + "px"; win.style.top = Math.max(0, ev.clientY - sy) + "px"; };
+ const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+ window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
+ });
+ });
+ }
+
+ function openMdiWindow(key) {
+ const mapped = key;
+ const win = document.getElementById(`win-${mapped}`);
+ if (!win) return;
+ if (mapped === "agents") {
+ document.getElementById("win-matches").classList.add("hidden");
+ document.getElementById("win-teams").classList.add("hidden");
+ document.getElementById("win-scores").classList.add("hidden");
+ document.getElementById("win-sale").classList.add("hidden");
+ document.getElementById("win-match-entry").classList.add("hidden");
+ document.getElementById("win-slips").classList.add("hidden");
+ document.getElementById("app-window-title").textContent = "ထိုးသားများ - Soccer Sale Pro [CLIENT]";
+ renderAgentsGrid();
+ } else if (mapped === "teams") {
+ document.getElementById("win-matches").classList.add("hidden");
+ document.getElementById("win-sale").classList.add("hidden");
+ document.getElementById("win-scores").classList.add("hidden");
+ document.getElementById("win-agents").classList.add("hidden");
+ document.getElementById("win-match-entry").classList.add("hidden");
+ document.getElementById("win-slips").classList.add("hidden");
+ document.getElementById("app-window-title").textContent = "Team List - Soccer Sale Pro [CLIENT]";
+ } else if (mapped === "matches") {
+ document.getElementById("win-sale").classList.add("hidden");
+ document.getElementById("win-teams").classList.add("hidden");
+ document.getElementById("win-scores").classList.add("hidden");
+ document.getElementById("win-agents").classList.add("hidden");
+ document.getElementById("win-match-entry").classList.add("hidden");
+ document.getElementById("win-slips").classList.add("hidden");
+ document.getElementById("app-window-title").textContent = "MatchList - Soccer Sale Pro [CLIENT]";
+ loadMatches();
+ } else if (mapped === "audit") {
+ ["win-matches","win-teams","win-scores","win-sale","win-match-entry","win-slips","win-agents"].forEach((id) => {
+ const el = document.getElementById(id);
+ if (el) el.classList.add("hidden");
+ });
+ document.getElementById("app-window-title").textContent = "ပြင်ဖျက်မှတ်တမ်း - Soccer Sale Pro [CLIENT]";
+ loadAuditLogs();
+ } else if (mapped === "slips") {
+ const slipsWin = document.getElementById("win-slips");
+ slipsWin.classList.remove("hidden");
+ slipsWin.style.zIndex = 8000;
+ document.getElementById("app-window-title").textContent = "Slips";
+ loadSlips();
+ return;
+ } else if (mapped === "scores") {
+ document.getElementById("win-teams").classList.add("hidden");
+ document.getElementById("win-matches").classList.add("hidden");
+ document.getElementById("win-sale").classList.add("hidden");
+ document.getElementById("win-agents").classList.add("hidden");
+ document.getElementById("win-match-entry").classList.add("hidden");
+ document.getElementById("win-slips").classList.add("hidden");
+ document.getElementById("app-window-title").textContent = "Goal Score - Soccer Sale Pro [CLIENT]";
+ loadMatches();
+ } else if (mapped === "sale") {
+ const saleWin = document.getElementById("win-sale");
+ saleWin.classList.remove("hidden");
+ saleWin.style.zIndex = 8000;
+ document.getElementById("app-window-title").textContent = "Sale";
+ loadSlips().then(() => loadMatches());
+ const cashOpen = (state.agents || []).find((a) => (a.code || "").toUpperCase() === "$CASH" || (a.name || "").toUpperCase() === "$CASH");
+ if (cashOpen) {
+ const agInpOpen = document.getElementById("sale-agent-search");
+ if (agInpOpen) agInpOpen.value = cashOpen.name || cashOpen.code;
+ document.getElementById("sale-agent").value = cashOpen.code || cashOpen.name;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(cashOpen.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(cashOpen.goal_comm);
+ const scO = document.getElementById("sum-comm");
+ if (scO) scO.value = formatCommDisplay(cashOpen.body_comm);
+ }
+ setTimeout(() => {
+ const agInp = document.getElementById("sale-agent-search");
+ if (agInp) { agInp.focus(); agInp.select(); }
+ }, 60);
+ return;
+ }
+ win.classList.remove("hidden"); win.style.zIndex = ++state.zIndex;
+ if (mapped === "slips") loadSlips();
+ if (mapped === "ledger") loadLedger();
+ if (mapped === "broadcast") renderBroadcastLists();
+ if (mapped === "commission") renderCommissionList();
+ }
+
+ function renderTeamsGrid() {
+ const qEn = document.getElementById("team-search-en").value.toLowerCase();
+ const qMm = document.getElementById("team-search-mm").value.toLowerCase();
+ const sortMode = document.querySelector("input[name='team-sort']:checked").value;
+ const rows = state.teams.filter((t) => t.en_name.toLowerCase().includes(qEn) && t.mm_name.toLowerCase().includes(qMm))
+ .sort((a, b) => (sortMode === "en" ? a.en_name.localeCompare(b.en_name) : a.mm_name.localeCompare(b.mm_name)));
+ const tb = document.querySelector("#grid-teams tbody");
+ tb.innerHTML = rows.map((t, i) => `<tr data-id="${t.id}" class="${state.selectedTeamId === t.id ? "selected" : ""}"><td>${i + 1}</td><td>${t.en_name}</td><td>${t.mm_name}</td><td>${t.net_name}</td></tr>`).join("");
+ tb.querySelectorAll("tr").forEach((tr) => {
+ tr.addEventListener("click", () => { state.selectedTeamId = Number(tr.dataset.id); renderTeamsGrid(); });
+ tr.addEventListener("dblclick", () => openTeamModal(state.selectedTeamId));
+ });
+ }
+
+ function parseOddString(str) {
+ const s = (str || "").trim().toUpperCase().replace(/H$/i, "").replace(/\s+/g, "");
+ // e.g. "-40" or "+30" -> goal: 0, juice: -40 / +30
+ let m = s.match(/^([+-]\d+)$/);
+ if (m) {
+ return { goal: 0, juice: Number(m[1]) };
+ }
+ // e.g. "1-20", "1+20", "1-100", "0-40", "D-30"
+ m = s.match(/^(D|\d+)([+-]\d+)$/i);
+ if (m) {
+ return { goal: m[1] === "D" ? 0 : Number(m[1]), juice: Number(m[2]) };
+ }
+ // e.g. "0(-50)", "1(+20)", "1(0)", "1", "0", "D"
+ m = s.match(/^(D|\d+)(?:\(([+-]?\d+)\))?$/i);
+ if (m) {
+ return { goal: m[1] === "D" ? 0 : Number(m[1]), juice: m[2] !== undefined ? Number(m[2]) : 0 };
+ }
+ return { goal: 0, juice: 0 };
+ }
+
+ async function saveInlineOdd(input) {
+ const id = Number(input.dataset.id);
+ const type = input.dataset.type;
+ const m = state.matches.find((x) => x.id === id);
+ if (!m) return;
+ const rawVal = (input.value || "").trim();
+ const parsed = parseOddString(rawVal);
+ const isHomeFav = type === "hdp" ? (/A$/i.test(rawVal) ? false : (/H$/i.test(rawVal) ? true : m.fav_side === "home")) : m.fav_side === "home";
+ const nextFav = isHomeFav ? "home" : "away";
+ const nextHdpG = type === "hdp" ? parsed.goal : Number(m.hdp_goal || 0);
+ const nextHdpJ = type === "hdp" ? parsed.juice : Number(m.hdp_juice || 0);
+ const nextOuG = type === "ou" ? parsed.goal : Number(m.ou_goal || 0);
+ const nextOuJ = type === "ou" ? parsed.juice : Number(m.ou_juice || 0);
+
+ // Update local state & input display immediately (0 -> 0(0), 1 -> 1(0), 2 -> 2(0), 3 -> 3(0))
+ m.fav_side = nextFav;
+ m.hdp_goal = nextHdpG;
+ m.hdp_juice = nextHdpJ;
+ m.ou_goal = nextOuG;
+ m.ou_juice = nextOuJ;
+
+ const hdpJStr = String(nextHdpJ);
+ const ouJStr = String(nextOuJ);
+ m.hdp_text = `${nextHdpG}(${hdpJStr})`;
+ m.ou_text = `${nextOuG}(${ouJStr})`;
+
+ if (type === "hdp") {
+ input.value = `${m.hdp_text}${m.fav_side === "home" ? "H" : "A"}`;
+ } else {
+ input.value = m.ou_text;
+ }
+
+ // Save to server
+ try {
+ await api("/api/matches", "POST", {
+ id: m.id, round_date: m.round_date, league: m.league, match_time: m.match_time,
+ home_team_id: m.home_team_id, away_team_id: m.away_team_id,
+ fav_side: nextFav,
+ hdp_goal: nextHdpG, hdp_juice: nextHdpJ,
+ ou_goal: nextOuG, ou_juice: nextOuJ,
+ is_cancelled: m.is_cancelled,
+ });
+ } catch (e) {
+ console.error("Failed to save inline odd:", e);
+ }
+
+ // Sync the other grid immediately
+ if (input.classList.contains("sale-odd-inp")) {
+ renderMatchesGrid();
+ } else {
+ renderSaleOddsGrid();
+ }
+ }
+
+ function renderMatchesGrid() {
+ const tb = document.querySelector("#grid-matches tbody");
+ if (!state.matches.length) {
+ tb.innerHTML = "";
+ return;
+ }
+ tb.innerHTML = state.matches.map((m, idx) => `
+ <tr data-id="${m.id}" class="${state.selectedMatchId === m.id ? "selected" : ""}">
+ <td>${m.match_no}</td><td>${formatTimeNoSec(m.match_time)}</td>
+ <td class="col-team ${m.fav_side === "home" ? "fav-red" : "dog-blue"}">${m.home_mm}</td><td>-vs-</td>
+ <td class="col-team ${m.fav_side === "away" ? "fav-red" : "dog-blue"}">${m.away_mm}</td>
+ <td class="col-odd hdp-col" style="padding:0;"><input type="text" class="inline-odd-input" data-idx="${idx}" data-id="${m.id}" data-type="hdp" value="${String(m.hdp_text || "0(0)").replace(/^D/i, "0")}${m.fav_side === "home" ? "H" : ""}" /></td>
+ <td class="col-odd ou-col" style="padding:0;"><input type="text" class="inline-odd-input" data-idx="${idx}" data-id="${m.id}" data-type="ou" value="${String(m.ou_text || "0(0)").replace(/^D/i, "0")}" /></td>
+ <td><input type="checkbox" ${m.is_ended ? "checked" : ""} disabled /></td>
+ <td><input type="checkbox" ${m.is_closed ? "checked" : ""} disabled /></td>
+ </tr>`).join("");
+
+ tb.querySelectorAll("tr").forEach((tr) => {
+ tr.addEventListener("click", (e) => {
+ if (e.target.classList.contains("inline-odd-input")) return;
+ state.selectedMatchId = Number(tr.dataset.id);
+ tb.querySelectorAll("tr").forEach((r) => r.classList.toggle("selected", Number(r.dataset.id) === state.selectedMatchId));
+ });
+ tr.addEventListener("dblclick", (e) => {
+ if (e.target.classList.contains("inline-odd-input")) return;
+ openMatchModal(state.selectedMatchId);
+ });
+ });
+
+ tb.querySelectorAll(".inline-odd-input").forEach((inp) => {
+ inp.dataset.saved = "0";
+ inp.addEventListener("click", (e) => {
+ e.stopPropagation();
+ // Do NOT select the whole row when editing odds inline
+ state.selectedMatchId = null;
+ tb.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
+ inp.select();
+ inp.dataset.saved = "0";
+ });
+ inp.addEventListener("focus", () => {
+ inp.select();
+ inp.dataset.saved = "0";
+ });
+ inp.addEventListener("keydown", async (e) => {
+ if (e.key === "Enter") {
+ e.preventDefault();
+ if (inp.dataset.saved !== "1") {
+ // 1st Enter: save & keep selected
+ await saveInlineOdd(inp);
+ inp.dataset.saved = "1";
+ inp.select();
+ } else {
+ // 2nd Enter: move HDP -> O/U -> next row HDP -> next row O/U
+ const idx = Number(inp.dataset.idx);
+ const type = inp.dataset.type;
+ const nextSelector = type === "hdp"
+ ? `.inline-odd-input[data-idx="${idx}"][data-type="ou"]`
+ : `.inline-odd-input[data-idx="${idx + 1}"][data-type="hdp"]`;
+ const nextEl = tb.querySelector(nextSelector);
+ if (nextEl) {
+ nextEl.focus();
+ nextEl.select();
+ nextEl.dataset.saved = "0";
+ // Keep only the odd input selected, not the whole row
+ state.selectedMatchId = null;
+ tb.querySelectorAll("tr").forEach((r) => r.classList.remove("selected"));
+ }
+ }
+ } else {
+ // typing resets saved flag so next Enter saves first
+ inp.dataset.saved = "0";
+ }
+ });
+ });
+ }
+
+ function openQuickOddModal(matchId, type) {
+ const m = state.matches.find((x) => x.id === matchId);
+ if (!m) return;
+ document.getElementById("qo-match-id").value = m.id;
+ document.getElementById("qo-type").value = type;
+ document.getElementById("qo-match-label").textContent = `${m.home_mm} vs ${m.away_mm}`;
+ if (type === "hdp") {
+ document.getElementById("qo-title").textContent = "ဘော်ဒီပေါက်ကြေး (HDP) ပြင်ရန်";
+ document.getElementById("qo-goal").value = m.hdp_goal;
+ document.getElementById("qo-juice").value = m.hdp_juice;
+ document.getElementById("qo-fav-home").checked = m.fav_side === "home";
+ document.getElementById("qo-fav-row").classList.remove("hidden");
+ } else {
+ document.getElementById("qo-title").textContent = "ဂိုးပေါင်းပေါက်ကြေး (O/U) ပြင်ရန်";
+ document.getElementById("qo-goal").value = m.ou_goal;
+ document.getElementById("qo-juice").value = m.ou_juice;
+ document.getElementById("qo-fav-row").classList.add("hidden");
+ }
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((el) => el.classList.add("hidden"));
+ document.getElementById("modal-quick-odd").classList.remove("hidden");
+ setTimeout(() => { document.getElementById("qo-goal").focus(); document.getElementById("qo-goal").select(); }, 30);
+ }
+
+ function renderScoresGrid() {
+ const showMm = document.getElementById("scores-show-mm").checked;
+ const tb = document.querySelector("#grid-scores tbody");
+ tb.innerHTML = state.matches.map((m) => `
+ <tr data-id="${m.id}">
+ <td>${m.match_no}</td>
+ <td class="sc-home-team">${showMm ? m.home_mm : m.home_en}</td>
+ <td><input type="number" class="sc-home" value="${m.home_score ?? 0}" min="0" /></td>
+ <td>-vs-</td>
+ <td><input type="number" class="sc-away" value="${m.away_score ?? 0}" min="0" /></td>
+ <td class="sc-away-team">${showMm ? m.away_mm : m.away_en}</td>
+ <td><input type="checkbox" class="sc-end" ${m.is_ended ? "checked" : ""} /></td>
+ <td><input type="checkbox" class="sc-close" ${m.is_closed ? "checked" : ""} /></td>
+ </tr>`).join("");
+ tb.querySelectorAll("tr").forEach((tr) => {
+ tr.addEventListener("click", (e) => {
+ if (e.target.tagName === "INPUT") return;
+ tb.querySelectorAll("tr").forEach((r) => r.classList.toggle("selected", r === tr));
+ });
+ });
+ }
+
+ function renderAgentsGrid() {
+ const qEl = document.getElementById("agent-search-name");
+ const q = qEl ? qEl.value.trim().toLowerCase() : "";
+ const tb = document.querySelector("#grid-agents tbody");
+ const rows = (state.agents || []).filter((a) => {
+ if (!q) return true;
+ return (a.name || "").toLowerCase().includes(q) || (a.code || "").toLowerCase().includes(q) || (a.phone || "").includes(q);
+ });
+ tb.innerHTML = rows.map((a, i) => `
+ <tr data-id="${a.id}" class="${state.selectedAgentId === a.id ? "selected" : ""}">
+ <td style="text-align:center;">${i + 1}</td>
+ <td>${a.name || a.code}</td>
+ <td style="text-align:center;"><input type="checkbox" class="ag-is-agent-chk" data-id="${a.id}" ${a.is_agent ? "checked" : ""} /></td>
+ <td style="text-align:right;">${a.credit_limit ?? 0}</td>
+ <td style="text-align:center;">${a.phone || ""}</td>
+ <td>${a.email || ""}</td>
+ <td>${a.address || ""}</td>
+ </tr>`).join("");
+ tb.querySelectorAll(".ag-is-agent-chk").forEach((chk) => {
+ chk.addEventListener("click", (e) => e.stopPropagation());
+ chk.addEventListener("change", async () => {
+ const id = Number(chk.dataset.id);
+ const a = state.agents.find((x) => x.id === id);
+ if (!a) return;
+ a.is_agent = chk.checked;
+ await api("/api/agents", "POST", {
+ id: a.id, code: a.code || a.name, name: a.name || a.code,
+ phone: a.phone || "", viber: a.viber || a.phone || "",
+ is_agent: a.is_agent, credit_limit: a.credit_limit || 0,
+ email: a.email || "", address: a.address || "",
+ body_comm: a.body_comm || 0, goal_comm: a.goal_comm || 0,
+ maung_comm: a.maung_comm || 0, active: a.active !== false
+ });
+ });
+ });
+ tb.querySelectorAll("tr").forEach((tr) => {
+ tr.addEventListener("click", () => { state.selectedAgentId = Number(tr.dataset.id); renderAgentsGrid(); });
+ tr.addEventListener("dblclick", () => openAgentModal(state.selectedAgentId));
+ });
+ }
+
+  // Commission / Discount window logic
+ function renderCommissionList() {
+ const listEl = document.getElementById("comm-member-list");
+ if (!listEl) return;
+ const selId = Number(document.getElementById("comm-selected-id").value) || (state.agents[0] ? state.agents[0].id : 0);
+ document.getElementById("comm-selected-id").value = selId || "";
+ listEl.innerHTML = (state.agents || []).map((a) => {
+ const active = a.id === selId;
+ return `<div class="comm-row" data-id="${a.id}" style="padding:4px 8px;cursor:pointer;border-bottom:1px solid #eef2f6;font-size:12px;${active ? "background:#3399ff;color:#fff;font-weight:bold;" : ""}">${active ? "▶ " : ""}${a.name || a.code}</div>`;
+ }).join("");
+ const curr = state.agents.find((a) => a.id === selId);
+ if (curr) {
+ document.getElementById("comm-body").value = curr.body_comm ?? 0;
+ document.getElementById("comm-goal").value = curr.goal_comm ?? 0;
+ document.getElementById("comm-tax").value = curr.maung_comm ?? 0;
+ }
+ listEl.querySelectorAll(".comm-row").forEach((row) => {
+ row.addEventListener("click", () => {
+ document.getElementById("comm-selected-id").value = row.dataset.id;
+ renderCommissionList();
+ });
+ });
+ }
+
+
+ function closeModal() {
+ document.getElementById("modal-backdrop").classList.add("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ }
+
+ function openTeamModal(id = null) {
+ const t = state.teams.find((x) => x.id === id) || { id: "", en_name: "", mm_name: "", net_name: "" };
+ document.getElementById("m-team-id").value = t.id; document.getElementById("m-team-en").value = t.en_name;
+ document.getElementById("m-team-mm").value = t.mm_name; document.getElementById("m-team-net").value = t.net_name;
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-team").classList.remove("hidden");
+ }
+
+ function populateMatchTeamSelects() {
+ const showMm = document.getElementById("m-match-show-mm").checked;
+ const opts = state.teams.map((t) => `<option value="${t.id}">${showMm ? t.mm_name : t.en_name}</option>`).join("");
+ const hVal = document.getElementById("m-match-home").value;
+ const aVal = document.getElementById("m-match-away").value;
+ document.getElementById("m-match-home").innerHTML = opts;
+ document.getElementById("m-match-away").innerHTML = opts;
+ if (hVal) document.getElementById("m-match-home").value = hVal;
+ if (aVal) document.getElementById("m-match-away").value = aVal;
+ }
+
+ function openMatchModal(id = null) {
+ populateMatchTeamSelects();
+ const m = state.matches.find((x) => x.id === id);
+ document.getElementById("m-match-id").value = m ? m.id : "";
+ document.getElementById("m-match-league").value = m ? m.league : "--အားလုံး--";
+
+ // Parse round date (MM/DD/YYYY -> DD / MM / YYYY)
+ const [rm = "08", rd = "14", ry = "2026"] = (state.currentRound || "08/14/2026").split("/");
+ document.getElementById("m-dt-day").value = rd.padStart(2, "0");
+ document.getElementById("m-dt-month").value = rm.padStart(2, "0");
+ document.getElementById("m-dt-year").value = ry;
+
+ // Parse time (HH:MM:SS AM)
+ const tStr = (m && m.match_time) ? m.match_time : "12:00:00 AM";
+ const tMatch = tStr.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+ document.getElementById("m-tm-hour").value = tMatch ? tMatch[1].padStart(2, "0") : "12";
+ document.getElementById("m-tm-min").value = tMatch ? tMatch[2].padStart(2, "0") : "00";
+ document.getElementById("m-tm-sec").value = (tMatch && tMatch[3]) ? tMatch[3].padStart(2, "0") : "00";
+ document.getElementById("m-tm-ampm").value = (tMatch && tMatch[4]) ? tMatch[4].toUpperCase() : "AM";
+
+ if (m) {
+ document.getElementById("m-match-home").value = m.home_team_id;
+ document.getElementById("m-match-away").value = m.away_team_id;
+ } else if (state.teams.length >= 2) {
+ document.getElementById("m-match-home").value = state.teams[0].id;
+ document.getElementById("m-match-away").value = state.teams[1].id;
+ }
+ document.getElementById("m-match-hdp-g").value = m ? m.hdp_goal : 0;
+ document.getElementById("m-match-hdp-j").value = m ? m.hdp_juice : 0;
+ document.getElementById("m-match-ou-g").value = m ? m.ou_goal : 0;
+ document.getElementById("m-match-ou-j").value = m ? m.ou_juice : 0;
+ document.getElementById("m-fav-home").checked = m ? (m.fav_side === "home") : true;
+ document.getElementById("m-match-cancel").checked = !!(m && m.is_cancelled);
+
+ document.getElementById("win-matches").classList.add("hidden");
+ document.getElementById("win-match-entry").classList.remove("hidden");
+ document.getElementById("app-window-title").textContent = "Match";
+ }
+
+ function closeMatchEntry() {
+ document.getElementById("win-match-entry").classList.add("hidden");
+ document.getElementById("win-matches").classList.remove("hidden");
+ document.getElementById("win-slips").classList.add("hidden");
+ document.getElementById("app-window-title").textContent = "MatchList - Soccer Sale Pro [CLIENT]";
+ }
+
+ function openAgentModal(id = null) {
+ const a = state.agents.find((x) => x.id === id) || { id: "", name: "", phone: "", is_agent: false };
+ document.getElementById("m-ag-id").value = a.id || "";
+ document.getElementById("m-ag-name").value = a.name || a.code || "";
+ document.getElementById("m-ag-phone").value = a.phone || "";
+ if (a.is_agent) {
+ document.getElementById("m-ag-type-agent").checked = true;
+ } else {
+ document.getElementById("m-ag-type-player").checked = true;
+ }
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-agent").classList.remove("hidden");
+ setTimeout(() => { document.getElementById("m-ag-name").focus(); }, 40);
+ }
+
+ function initModals() {
+ document.getElementById("btn-qo-save").addEventListener("click", async () => {
+ const id = Number(document.getElementById("qo-match-id").value);
+ const type = document.getElementById("qo-type").value;
+ const m = state.matches.find((x) => x.id === id);
+ if (!m) return;
+ const goal = Number(document.getElementById("qo-goal").value || 0);
+ const juice = Number(document.getElementById("qo-juice").value || 0);
+ await api("/api/matches", "POST", {
+ id: m.id, round_date: m.round_date, league: m.league, match_time: m.match_time,
+ home_team_id: m.home_team_id, away_team_id: m.away_team_id,
+ fav_side: type === "hdp" ? (document.getElementById("qo-fav-home").checked ? "home" : "away") : m.fav_side,
+ hdp_goal: type === "hdp" ? goal : m.hdp_goal,
+ hdp_juice: type === "hdp" ? juice : m.hdp_juice,
+ ou_goal: type === "ou" ? goal : m.ou_goal,
+ ou_juice: type === "ou" ? juice : m.ou_juice,
+ is_cancelled: m.is_cancelled,
+ });
+ closeModal();
+ await loadMatches();
+ });
+
+ document.getElementById("btn-m-round-ok").addEventListener("click", async () => {
+ const val = document.getElementById("m-round-date-picker").value;
+ if (!val) return alert("ရက်စွဲတစ်ခု ရွေးချယ်ပါ။");
+ const [y, m, d] = val.split("-");
+ const formatted = `${m}/${d}/${y}`;
+ await api("/api/rounds", "POST", { round_date: formatted, unit_price: Number(document.getElementById("global-unit-price").value || 100) });
+ state.currentRound = formatted;
+ closeModal();
+ await bootstrapData();
+ await loadSlips();
+ await loadLedger();
+ });
+
+ document.getElementById("team-search-en").addEventListener("input", renderTeamsGrid);
+ document.getElementById("team-search-mm").addEventListener("input", renderTeamsGrid);
+ document.querySelectorAll("input[name='team-sort']").forEach((r) => r.addEventListener("change", renderTeamsGrid));
+ document.getElementById("btn-team-download").addEventListener("click", () => alert("API ချိတ်ဆက်ပြီးပါက အသင်းစာရင်းများကို ဤနေရာမှ Download ဆွဲနိုင်ပါမည်။"));
+ document.getElementById("btn-team-add").addEventListener("click", () => openTeamModal());
+ document.getElementById("btn-team-edit").addEventListener("click", () => state.selectedTeamId && openTeamModal(state.selectedTeamId));
+ document.getElementById("btn-team-del").addEventListener("click", () => {
+ if (!state.selectedTeamId) return;
+ showCustomConfirm("Are you sure to delete?", async () => {
+ await api("/api/teams/delete", "POST", { id: state.selectedTeamId });
+ state.selectedTeamId = null;
+ await bootstrapData();
+ });
+ });
+ document.getElementById("btn-m-team-ok").addEventListener("click", async () => {
+ await api("/api/teams", "POST", { id: document.getElementById("m-team-id").value || null, en_name: document.getElementById("m-team-en").value, mm_name: document.getElementById("m-team-mm").value, net_name: document.getElementById("m-team-net").value });
+ closeModal(); await bootstrapData();
+ });
+
+ document.getElementById("btn-match-add").addEventListener("click", () => openMatchModal());
+ document.getElementById("btn-match-edit").addEventListener("click", () => state.selectedMatchId && openMatchModal(state.selectedMatchId));
+ document.getElementById("btn-match-del").addEventListener("click", () => {
+ if (!state.selectedMatchId) return;
+ showCustomConfirm("Are you sure to delete?", async () => {
+ await api("/api/matches/delete", "POST", { id: state.selectedMatchId });
+ state.selectedMatchId = null;
+ await loadMatches();
+ });
+ });
+ document.getElementById("btn-match-toggle-close").addEventListener("click", () => alert("ပွဲစဉ် အပိတ်/အဖွင့် ပြောင်းလဲရန် ပွဲစဉ်တစ်ခု ရွေးချယ်ပါ။"));
+ document.getElementById("btn-match-from-net").addEventListener("click", () => alert("From Net: အင်တာနက်မှ ပွဲစဉ်ရယူရန် API ချိတ်ဆက်ရပါမည်။"));
+ document.getElementById("btn-match-download").addEventListener("click", () => alert("ပွဲစဉ်ဒေါင်း: API ချိတ်ဆက်ပြီးပါက အလိုအလျောက် ဆွဲယူနိုင်ပါမည်။"));
+ document.getElementById("btn-match-send").addEventListener("click", () => openMdiWindow("broadcast"));
+ document.getElementById("btn-match-print").addEventListener("click", () => window.print());
+
+ document.getElementById("m-match-show-mm").addEventListener("change", populateMatchTeamSelects);
+ document.getElementById("btn-match-entry-close").addEventListener("click", closeMatchEntry);
+ document.getElementById("btn-m-match-cancel").addEventListener("click", closeMatchEntry);
+ document.getElementById("btn-m-match-save").addEventListener("click", async () => {
+ const formattedTime = `${document.getElementById("m-tm-hour").value.padStart(2, "0")}:${document.getElementById("m-tm-min").value.padStart(2, "0")}:${document.getElementById("m-tm-sec").value.padStart(2, "0")} ${document.getElementById("m-tm-ampm").value.toUpperCase() || "AM"}`;
+ await api("/api/matches", "POST", {
+ id: document.getElementById("m-match-id").value || null, round_date: state.currentRound,
+ league: document.getElementById("m-match-league").value, match_time: formattedTime,
+ home_team_id: document.getElementById("m-match-home").value, away_team_id: document.getElementById("m-match-away").value,
+ fav_side: document.getElementById("m-fav-home").checked ? "home" : "away",
+ hdp_goal: document.getElementById("m-match-hdp-g").value, hdp_juice: document.getElementById("m-match-hdp-j").value,
+ ou_goal: document.getElementById("m-match-ou-g").value, ou_juice: document.getElementById("m-match-ou-j").value,
+ is_cancelled: document.getElementById("m-match-cancel").checked,
+ });
+ alert("Save succeeded");
+ await loadMatches();
+ // If adding a new match (no id), keep Match Entry open for the next match
+ if (!document.getElementById("m-match-id").value) {
+ document.getElementById("m-match-hdp-g").value = 0;
+ document.getElementById("m-match-hdp-j").value = 0;
+ document.getElementById("m-match-ou-g").value = 0;
+ document.getElementById("m-match-ou-j").value = 0;
+ document.getElementById("m-match-cancel").checked = false;
+ document.getElementById("m-match-home").focus();
+ } else {
+ closeMatchEntry();
+ }
+ });
+
+ document.getElementById("scores-show-mm").addEventListener("change", renderScoresGrid);
+ document.getElementById("btn-scores-print").addEventListener("click", () => window.print());
+ document.getElementById("btn-scores-download").addEventListener("click", () => alert("ဂိုးရလဒ်ဒေါင်း: API ချိတ်ဆက်ပြီးပါက အလိုအလျောက် ဆွဲယူနိုင်ပါမည်။"));
+ document.getElementById("btn-scores-save").addEventListener("click", async () => {
+ const scores = Array.from(document.querySelectorAll("#grid-scores tbody tr")).map((tr) => ({
+ id: Number(tr.dataset.id),
+ home_score: tr.querySelector(".sc-home").value === "" ? null : Number(tr.querySelector(".sc-home").value),
+ away_score: tr.querySelector(".sc-away").value === "" ? null : Number(tr.querySelector(".sc-away").value),
+ is_ended: tr.querySelector(".sc-end").checked, is_closed: tr.querySelector(".sc-close").checked,
+ }));
+ await api("/api/scores", "POST", { round_date: state.currentRound, scores });
+ alert("ဂိုးရလဒ်များ သိမ်းဆည်းပြီး စလစ်များ ပြန်တွက်ပြီးပါပြီ။");
+ await loadMatches(); await loadSlips();
+ });
+
+ document.getElementById("btn-agent-add").addEventListener("click", () => openAgentModal());
+ document.getElementById("btn-agent-edit").addEventListener("click", () => state.selectedAgentId && openAgentModal(state.selectedAgentId));
+ document.getElementById("btn-agent-del").addEventListener("click", () => {
+ if (!state.selectedAgentId) return;
+ showCustomConfirm("Are you sure to delete?", async () => {
+ await api("/api/agents/delete", "POST", { id: state.selectedAgentId });
+ state.selectedAgentId = null;
+ await bootstrapData();
+ });
+ });
+ const agSearchName = document.getElementById("agent-search-name"); if (agSearchName) agSearchName.addEventListener("input", renderAgentsGrid);
+ const btnAgBc = document.getElementById("btn-agent-broadcast"); if (btnAgBc) btnAgBc.addEventListener("click", () => openMdiWindow("broadcast"));
+ document.getElementById("btn-m-ag-save").addEventListener("click", async () => {
+ const idVal = document.getElementById("m-ag-id").value || null;
+ const nameVal = document.getElementById("m-ag-name").value.trim();
+ if (!nameVal) return alert("အမည်ထည့်သွင်းပါ။");
+ const phoneVal = document.getElementById("m-ag-phone").value.trim();
+ const isAgent = document.getElementById("m-ag-type-agent").checked;
+ const existing = idVal ? state.agents.find((x) => x.id === Number(idVal)) : null;
+ await api("/api/agents", "POST", {
+ id: idVal, code: nameVal, name: nameVal,
+ phone: phoneVal, viber: phoneVal,
+ is_agent: isAgent,
+ credit_limit: existing ? (existing.credit_limit || 0) : 0,
+ email: existing ? (existing.email || "") : "",
+ address: existing ? (existing.address || "") : "",
+ body_comm: existing ? (existing.body_comm || 0) : 0,
+ goal_comm: existing ? (existing.goal_comm || 0) : 0,
+ maung_comm: existing ? (existing.maung_comm || 0) : 0,
+ active: true,
+ });
+ closeModal(); await bootstrapData();
+ });
+
+ const btnCommSave = document.getElementById("btn-comm-save");
+ if (btnCommSave) {
+ btnCommSave.addEventListener("click", async () => {
+ const id = Number(document.getElementById("comm-selected-id").value);
+ const a = state.agents.find((x) => x.id === id);
+ if (!a) return alert("ထိုးသားတစ်ဦးကို ရွေးချယ်ပါ။");
+ const bc = Number(document.getElementById("comm-body").value || 0);
+ const gc = Number(document.getElementById("comm-goal").value || 0);
+ const tc = Number(document.getElementById("comm-tax").value || 0);
+ await api("/api/agents", "POST", {
+ id: a.id, code: a.code || a.name, name: a.name || a.code,
+ phone: a.phone || "", viber: a.viber || a.phone || "",
+ is_agent: !!a.is_agent, credit_limit: a.credit_limit || 0,
+ email: a.email || "", address: a.address || "",
+ body_comm: bc, goal_comm: gc, maung_comm: tc, active: a.active !== false
+ });
+ a.body_comm = bc; a.goal_comm = gc; a.maung_comm = tc;
+ // Sync Sale tab immediately if this member is selected
+ const currSaleAg = document.getElementById("sale-agent").value;
+ if (currSaleAg === a.code || currSaleAg === a.name) {
+ document.getElementById("sale-body-comm").value = formatCommDisplay(bc);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(gc);
+ const sc = document.getElementById("sum-comm");
+ if (sc) sc.value = formatCommDisplay(bc);
+ }
+ alert("သိမ်းဆည်းပြီးပါပြီ။");
+ });
+ }
+
+ const btnCommAll = document.getElementById("btn-comm-apply-all");
+ if (btnCommAll) {
+ btnCommAll.addEventListener("click", async () => {
+ const bc = Number(document.getElementById("comm-body").value || 0);
+ const gc = Number(document.getElementById("comm-goal").value || 0);
+ const tc = Number(document.getElementById("comm-tax").value || 0);
+ if (!confirm("ထိုးသားအားလုံးကို ဤကော်မရှင်နှုန်းထားအတိုင်း ပြောင်းလဲမည်လား?")) return;
+ for (const a of state.agents) {
+ a.body_comm = bc; a.goal_comm = gc; a.maung_comm = tc;
+ await api("/api/agents", "POST", {
+ id: a.id, code: a.code || a.name, name: a.name || a.code,
+ phone: a.phone || "", viber: a.viber || a.phone || "",
+ is_agent: !!a.is_agent, credit_limit: a.credit_limit || 0,
+ email: a.email || "", address: a.address || "",
+ body_comm: bc, goal_comm: gc, maung_comm: tc, active: a.active !== false
+ });
+ }
+ document.getElementById("sale-body-comm").value = formatCommDisplay(bc);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(gc);
+ const sc = document.getElementById("sum-comm");
+ if (sc) sc.value = formatCommDisplay(bc);
+ alert("အားလုံးကို ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ။");
+ });
+ }
+
+ document.getElementById("btn-settings-save").addEventListener("click", async () => {
+ await api("/api/settings", "POST", {
+ admin_user: document.getElementById("set-user").value, admin_pass: document.getElementById("set-pass").value,
+ unit_price: Number(document.getElementById("set-unit-price").value),
+ default_body_comm: Number(document.getElementById("set-body-comm").value),
+ default_goal_comm: Number(document.getElementById("set-goal-comm").value),
+ });
+ alert("Settings saved"); await bootstrapData();
+ });
+ }
+
+ // Subtle crisp click sound using Web Audio API (works offline, no external mp3 needed)
+  function formatCommDisplay(val) {
+ const n = Number(val);
+ if (!n || isNaN(n)) return "0";
+ return String(n);
+ }
+
+ function playSelectSound() {
+ if (state.soundEnabled === false) return;
+ try {
+ const AudioCtx = window.AudioContext || window.webkitAudioContext;
+ if (!AudioCtx) return;
+ if (!state._audioCtx) state._audioCtx = new AudioCtx();
+ const ctx = state._audioCtx;
+ if (ctx.state === "suspended") ctx.resume();
+ const now = ctx.currentTime;
+
+ // Layer 1: Sharp crisp typewriter "ချပ်" snap (high-passed short noise burst)
+ const len1 = Math.floor(ctx.sampleRate * 0.014);
+ const buf1 = ctx.createBuffer(1, len1, ctx.sampleRate);
+ const d1 = buf1.getChannelData(0);
+ for (let i = 0; i < len1; i++) {
+ d1[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len1, 3.0);
+ }
+ const src1 = ctx.createBufferSource();
+ src1.buffer = buf1;
+ const hp = ctx.createBiquadFilter();
+ hp.type = "highpass";
+ hp.frequency.value = 2600;
+ const g1 = ctx.createGain();
+ g1.gain.setValueAtTime(0.65, now);
+ g1.gain.exponentialRampToValueAtTime(0.01, now + 0.014);
+ src1.connect(hp);
+ hp.connect(g1);
+ g1.connect(ctx.destination);
+ src1.start(now);
+
+ // Layer 2: Mechanical keystrike body thud
+ const osc = ctx.createOscillator();
+ const g2 = ctx.createGain();
+ osc.type = "square";
+ osc.frequency.setValueAtTime(320, now);
+ osc.frequency.exponentialRampToValueAtTime(110, now + 0.022);
+ g2.gain.setValueAtTime(0.22, now);
+ g2.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+ osc.connect(g2);
+ g2.connect(ctx.destination);
+ osc.start(now);
+ osc.stop(now + 0.026);
+ } catch (e) {}
+ }
+
+ // Select numeric value only (if starts with '-', exclude '-' from selection)
+ function selectDigitsOnly(inp) {
+ if (!inp) return;
+ const val = inp.value || "";
+ if (val.startsWith("-") && val.length > 1) {
+ inp.setSelectionRange(1, val.length);
+ } else {
+ inp.select();
+ }
+ }
+
+ function calcSalePreview() {
+ const units = Number(document.getElementById("sale-units").value || 0);
+ const up = Number(document.getElementById("global-unit-price").value || 100);
+ const side = document.getElementById("sale-side").value || "home";
+ const isGoal = side === "over" || side === "under";
+ const commPct = Number(document.getElementById(isGoal ? "sale-goal-comm" : "sale-body-comm").value || 0);
+ const gross = units * up;
+ const commAmt = (gross * commPct) / 100;
+ const payout = gross - commAmt;
+ const sg = document.getElementById("sum-gross");
+ if (sg) sg.value = payout.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+ const sp = document.getElementById("sale-payout-display");
+ if (sp && !state.payoutManualEdited) sp.value = Math.round(payout).toLocaleString("en-US");
+ // Keep ကော် box (#sum-comm) strictly showing the agent's configured commission % (or 0 if unset)
+ const agCurr = state.agents.find((a) => a.code === document.getElementById("sale-agent").value);
+ const configuredComm = agCurr ? (Number(agCurr.body_comm) || 0) : 0;
+ const sc = document.getElementById("sum-comm");
+ if (sc) sc.value = configuredComm > 0 ? String(configuredComm) : "0";
+ const sn = document.getElementById("sum-net");
+ if (sn) sn.value = Math.round(gross - payout).toLocaleString("en-US");
+ }
+
+ function selectSaleMatchByIdx(idx, side = null, focusUnits = false) {
+ if (idx < 0 || idx >= state.matches.length) return;
+ state.saleActiveIdx = idx;
+ const m = state.matches[idx];
+ if (!m) return;
+ playSelectSound();
+ document.getElementById("sale-match-no").value = m.match_no;
+ document.getElementById("sale-match-display").value = `${m.home_mm} vs ${m.away_mm}`;
+ const useSide = side || document.getElementById("sale-side").value || "home";
+ document.getElementById("sale-side").value = useSide;
+ const sideLabel = { home: m.home_mm, away: m.away_mm, over: "Over (ဂိုးပေါ်)", under: "Under (ဂိုးအောက်)" };
+ document.getElementById("sale-team-display").value = sideLabel[useSide] || m.home_mm;
+ const modeDisp = document.getElementById("sale-mode-display");
+ if (modeDisp) {
+ modeDisp.value = (useSide === "over" || useSide === "under") ? "ဂိုးပေါင်း" : "ဘော်ဒီ";
+ }
+
+ // Put goal in box 1, juice in box 2 (NO '+' sign; '-' only if negative), and ALWAYS "1" in box 3
+ const isGoal = useSide === "over" || useSide === "under";
+ const goal = Number(isGoal ? m.ou_goal : m.hdp_goal) || 0;
+ const juice = Number(isGoal ? m.ou_juice : m.hdp_juice) || 0;
+ const p1 = document.getElementById("sale-price-1");
+ const p2 = document.getElementById("sale-price-2");
+ const p3 = document.getElementById("sale-price-3");
+ if (p1 && p2 && p3) {
+ p1.value = String(goal);
+ p2.value = String(juice); // negative has '-', positive has no '+'
+ p3.value = "1";
+ }
+
+ // Do not highlight full row with big select box; only subtle text indicator
+ document.querySelectorAll("#grid-sale-odds tbody tr").forEach((tr, i) => {
+ tr.classList.toggle("sale-row-active", i === idx);
+ });
+ const recInd = document.getElementById("sale-record-indicator");
+ if (recInd) recInd.textContent = `Record ${idx + 1} of ${state.matches.length}`;
+ const activeRow = document.querySelectorAll("#grid-sale-odds tbody tr")[idx];
+ if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+
+ // Auto focus & select the MIDDLE price box (#sale-price-2) when clicking a team or Over/Under arrow
+ if (focusUnits) {
+ const midInp = document.getElementById("sale-price-2");
+ if (midInp) {
+ midInp.focus();
+ selectDigitsOnly(midInp);
+ }
+ }
+ }
+
+ function renderSaleOddsGrid() {
+ const tb = document.querySelector("#grid-sale-odds tbody");
+ const cntEl = document.getElementById("sale-match-count");
+ if (cntEl) cntEl.textContent = state.cart.length;
+ const cntBox = document.getElementById("sale-match-count-box"); if (cntBox) cntBox.value = state.cart.length;
+ const recInd = document.getElementById("sale-record-indicator");
+ if (recInd) recInd.textContent = state.matches.length ? `Record 1 of ${state.matches.length}` : "Record 0 of 0";
+ if (!state.matches.length) {
+ tb.innerHTML = "";
+ return;
+ }
+ const hideEnded = !!(document.getElementById("misc-chk-hide-ended") && document.getElementById("misc-chk-hide-ended").checked);
+ const hideByTime = !!(document.getElementById("misc-chk-hide-time") && document.getElementById("misc-chk-hide-time").checked);
+ const nowDate = new Date();
+ const nowMins = nowDate.getHours() * 60 + nowDate.getMinutes();
+ const visibleMatches = state.matches.filter((m) => {
+ if (hideEnded && m.is_ended) return false;
+ if (hideByTime) {
+ const mMins = parseTimeToMinutes(m.match_time);
+ if (mMins > 0 && nowMins >= mMins) return false;
+ }
+ return true;
+ });
+ tb.innerHTML = visibleMatches.map((m, idx) => {
+ const hdpDisp = `${String(m.hdp_text || "0(0)").replace(/^D/i, "0")}${m.fav_side === "home" ? "H" : "A"}`;
+ const ouDisp = String(m.ou_text || "0(0)").replace(/^D/i, "0");
+ // Calculate Body Extra & Total Goal Extra from saved slips + current cart
+ let homeU = 0, awayU = 0, overU = 0, underU = 0;
+ (state.slips || []).forEach((s) => {
+ (s.items || []).forEach((it) => {
+ if (it.match_id !== m.id) return;
+ if (it.selection === "home") homeU += Number(it.units || 0);
+ else if (it.selection === "away") awayU += Number(it.units || 0);
+ else if (it.selection === "over") overU += Number(it.units || 0);
+ else if (it.selection === "under") underU += Number(it.units || 0);
+ });
+ });
+ (state.cart || []).forEach((it) => {
+ if (it.match_id !== m.id) return;
+ if (it.selection === "home") homeU += Number(it.units || 0);
+ else if (it.selection === "away") awayU += Number(it.units || 0);
+ else if (it.selection === "over") overU += Number(it.units || 0);
+ else if (it.selection === "under") underU += Number(it.units || 0);
+ });
+ const bodyDiff = Math.abs(homeU - awayU);
+ const bodySide = homeU >= awayU ? "H" : "A";
+ const goalDiff = Math.abs(overU - underU);
+ const goalSide = overU >= underU ? "O" : "U";
+ const bodyExtraText = bodyDiff > 0 ? `${bodyDiff}(${bodySide})` : "0(H)";
+ const goalExtraText = goalDiff > 0 ? `${goalDiff}(${goalSide})` : "0(O)";
+
+ return `<tr data-idx="${idx}" data-id="${m.id}">
+ <td>${formatTimeNoSec(m.match_time)}</td>
+ <td class="hdp-col" style="padding:0;"><input type="text" class="inline-odd-input sale-odd-inp" data-idx="${idx}" data-id="${m.id}" data-type="hdp" value="${hdpDisp}" /></td>
+ <td class="${m.fav_side === "home" ? "fav-red" : "dog-blue"} pick-cell" data-idx="${idx}" data-side="home">${m.home_mm}</td>
+ <td class="${m.fav_side === "away" ? "fav-red" : "dog-blue"} pick-cell" data-idx="${idx}" data-side="away">${m.away_mm}</td>
+ <td class="ou-col" style="padding:0;"><input type="text" class="inline-odd-input sale-odd-inp" data-idx="${idx}" data-id="${m.id}" data-type="ou" value="${ouDisp}" /></td>
+ <td class="over-cell pick-cell" data-idx="${idx}" data-side="over" title="Over (ဂိုးပေါ်)"><svg width="30" height="26" viewBox="0 0 32 28" style="display:block;margin:0 auto;"><defs><linearGradient id="og" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ff4d4d"/><stop offset="50%" stop-color="#c91818"/><stop offset="100%" stop-color="#8f0d0d"/></linearGradient></defs><polygon points="16,2 30,15 22,15 22,26 10,26 10,15 2,15" fill="url(#og)" stroke="#5c0808" stroke-width="1.5"/></svg></td>
+ <td class="under-cell pick-cell" data-idx="${idx}" data-side="under" title="Under (ဂိုးအောက်)"><svg width="30" height="26" viewBox="0 0 32 28" style="display:block;margin:0 auto;"><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#a6f77b"/><stop offset="50%" stop-color="#48c426"/><stop offset="100%" stop-color="#22800c"/></linearGradient></defs><polygon points="16,26 30,13 22,13 22,2 10,2 10,13 2,13" fill="url(#ug)" stroke="#175208" stroke-width="1.5"/></svg></td>
+ <td class="sale-extra-col">${bodyExtraText}</td>
+ <td class="sale-extra-col">${goalExtraText}</td>
+ <td>${m.home_score ?? 0}-${m.away_score ?? 0}</td>
+ </tr>`;
+ }).join("");
+
+ tb.querySelectorAll(".pick-cell").forEach((td) => {
+ td.addEventListener("click", () => selectSaleMatchByIdx(Number(td.dataset.idx), td.dataset.side, true));
+ });
+
+ tb.querySelectorAll(".sale-odd-inp").forEach((inp) => {
+ inp.dataset.saved = "0";
+ inp.addEventListener("focus", () => {
+ if (!document.getElementById("sale-allow-odd-edit").checked) { inp.blur(); return; }
+ inp.select(); inp.dataset.saved = "0";
+ });
+ inp.addEventListener("click", (e) => {
+ e.stopPropagation();
+ selectSaleMatchByIdx(Number(inp.dataset.idx));
+ if (document.getElementById("sale-allow-odd-edit").checked) { inp.select(); inp.dataset.saved = "0"; }
+ });
+ inp.addEventListener("keydown", async (e) => {
+ if (e.key === "Enter") {
+ e.preventDefault();
+ if (inp.dataset.saved !== "1") {
+ await saveInlineOdd(inp);
+ inp.dataset.saved = "1";
+ inp.select();
+ } else {
+ const idx = Number(inp.dataset.idx);
+ const type = inp.dataset.type;
+ const nextSel = type === "hdp"
+ ? `.sale-odd-inp[data-idx="${idx}"][data-type="ou"]`
+ : `.sale-odd-inp[data-idx="${idx + 1}"][data-type="hdp"]`;
+ const nextEl = tb.querySelector(nextSel);
+ if (nextEl) { nextEl.focus(); nextEl.select(); nextEl.dataset.saved = "0"; }
+ }
+ } else { inp.dataset.saved = "0"; }
+ });
+ });
+
+ if (typeof state.saleActiveIdx === "number" && state.saleActiveIdx >= 0 && state.saleActiveIdx < state.matches.length) {
+ selectSaleMatchByIdx(state.saleActiveIdx);
+ }
+ }
+
+ function initSaleEvents() {
+ const agSearch = document.getElementById("sale-agent-search");
+ if (agSearch) {
+ const agSuggest = document.getElementById("sale-agent-suggest");
+  agSearch.addEventListener("focus", () => agSearch.select());
+ agSearch.addEventListener("click", () => agSearch.select());
+ agSearch.addEventListener("keydown", (e) => {
+ if (e.key === "Enter") {
+ e.preventDefault();
+ const val = agSearch.value.trim().toLowerCase();
+ const exact = (state.agents || []).find((a) => (a.name || "").toLowerCase() === val || (a.code || "").toLowerCase() === val);
+ const first = (state.agents || []).find((a) => (a.name || "").toLowerCase().includes(val) || (a.code || "").toLowerCase().includes(val));
+ const pick = exact || first;
+ if (pick) {
+ agSearch.value = pick.name || pick.code;
+ document.getElementById("sale-agent").value = pick.code || pick.name;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(pick.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(pick.goal_comm);
+ const scChg = document.getElementById("sum-comm");
+ if (scChg) scChg.value = formatCommDisplay(pick.body_comm);
+ }
+ if (agSuggest) agSuggest.classList.add("hidden");
+ }
+ });
+ agSearch.addEventListener("input", () => {
+ const val = agSearch.value.trim().toLowerCase();
+ if (!agSuggest) return;
+ if (!val) { agSuggest.classList.add("hidden"); return; }
+ const matches = (state.agents || []).filter((a) => (a.name || "").toLowerCase().includes(val) || (a.code || "").toLowerCase().includes(val));
+ if (!matches.length) { agSuggest.classList.add("hidden"); return; }
+ agSuggest.innerHTML = matches.map((a) => `<div class="ag-sug-item" data-code="${a.code || a.name}" data-name="${a.name || a.code}" style="padding:4px 8px;cursor:pointer;border-bottom:1px solid #eef2f6;">${a.name || a.code}</div>`).join("");
+ agSuggest.classList.remove("hidden");
+ agSuggest.querySelectorAll(".ag-sug-item").forEach((item) => {
+ item.addEventListener("mousedown", (ev) => {
+ ev.preventDefault();
+ const code = item.dataset.code;
+ const name = item.dataset.name;
+ agSearch.value = name;
+ agSuggest.classList.add("hidden");
+ const found = state.agents.find((x) => (x.code || x.name) === code || (x.name || x.code) === name);
+ if (found) {
+ document.getElementById("sale-agent").value = found.code || found.name;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(found.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(found.goal_comm);
+ const scChg = document.getElementById("sum-comm");
+ if (scChg) scChg.value = formatCommDisplay(found.body_comm);
+ }
+ });
+ });
+ const exact = state.agents.find((a) => (a.code || "").toLowerCase() === val || (a.name || "").toLowerCase() === val);
+ if (exact) {
+ document.getElementById("sale-agent").value = exact.code || exact.name;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(exact.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(exact.goal_comm);
+ const scChg = document.getElementById("sum-comm");
+ if (scChg) scChg.value = formatCommDisplay(exact.body_comm);
+ }
+ });
+ agSearch.addEventListener("blur", () => {
+ if (agSuggest) setTimeout(() => agSuggest.classList.add("hidden"), 150);
+ });
+ }
+ const btnAgSlips = document.getElementById("btn-sale-agent-slips");
+ if (btnAgSlips) {
+ btnAgSlips.addEventListener("click", async () => {
+ const agCode = document.getElementById("sale-agent").value || document.getElementById("sale-agent-search").value.trim();
+ document.getElementById("mas-title").textContent = `ထိုးသား (${agCode}) ၏ လောင်းထားသော စာရင်း`;
+ const rows = await api(`/api/slips?date=${encodeURIComponent(state.currentRound)}&agent=${encodeURIComponent(agCode)}`);
+ const tb = document.querySelector("#grid-agent-slips-popup tbody");
+ const flat = [];
+ (rows || []).forEach((s) => {
+ (s.items || []).forEach((it) => {
+ flat.push(`<tr><td>#${s.slip_no}</td><td>${s.created_time}</td><td>${it.match_label}</td><td>${it.team_side_label || it.selection}</td><td style="text-align:right;">${it.units}</td><td>${it.hdp_display}</td><td>${it.bet_type}</td></tr>`);
+ });
+ });
+ tb.innerHTML = flat.length ? flat.join("") : `<tr><td colspan="7" style="text-align:center;padding:16px;color:#666;">လောင်းထားသော စာရင်းမရှိသေးပါ။</td></tr>`;
+ document.getElementById("modal-backdrop").classList.remove("hidden");
+ document.querySelectorAll(".modal-box, .confirm-box").forEach((m) => m.classList.add("hidden"));
+ document.getElementById("modal-agent-slips").classList.remove("hidden");
+ });
+ }
+ document.getElementById("sale-agent").addEventListener("change", (e) => {
+ const found = state.agents.find((a) => a.code === e.target.value);
+ if (found) {
+ document.getElementById("sale-agent-search").value = found.code;
+ document.getElementById("sale-body-comm").value = formatCommDisplay(found.body_comm);
+ document.getElementById("sale-goal-comm").value = formatCommDisplay(found.goal_comm);
+ const scChg = document.getElementById("sum-comm");
+ if (scChg) scChg.value = formatCommDisplay(found.body_comm);
+ }
+ });
+ // ArrowUp / ArrowDown in Sale tab navigates matches & fills top fields
+ document.addEventListener("keydown", (e) => {
+ const saleWin = document.getElementById("win-sale");
+ if (!saleWin || saleWin.classList.contains("hidden")) return;
+ if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) {
+ if (document.activeElement.id === "sale-agent-search" || document.activeElement.id === "sale-units") return;
+ if (document.activeElement.classList.contains("sale-odd-inp")) return;
+ }
+ if (e.key === "ArrowDown") {
+ e.preventDefault();
+ const next = (typeof state.saleActiveIdx === "number" ? state.saleActiveIdx + 1 : 0);
+ if (next < state.matches.length) selectSaleMatchByIdx(next);
+ } else if (e.key === "ArrowUp") {
+ e.preventDefault();
+ const prev = (typeof state.saleActiveIdx === "number" ? state.saleActiveIdx - 1 : 0);
+ if (prev >= 0) selectSaleMatchByIdx(prev);
+ }
+ });
+ // Price boxes: click excludes '-' sign from selection
+ document.querySelectorAll(".sale-price-edit").forEach((inp) => {
+ inp.addEventListener("click", () => selectDigitsOnly(inp));
+ inp.addEventListener("focus", () => selectDigitsOnly(inp));
+ });
+ const p2El = document.getElementById("sale-price-2");
+ if (p2El) {
+ p2El.addEventListener("keydown", (e) => {
+ if (e.key === "Enter") {
+ e.preventDefault();
+ const uInp = document.getElementById("sale-units");
+ if (uInp) {
+ uInp.focus();
+ uInp.select();
+ }
+ }
+ });
+ }
+ // Unit input: pressing Enter calculates gross & payout (minus body/goal comm %)
+  const payoutInp = document.getElementById("sale-payout-display");
+ if (payoutInp) {
+ payoutInp.addEventListener("input", () => {
+ state.payoutManualEdited = true;
+ const rawPay = Number((payoutInp.value || "0").replace(/,/g, "")) || 0;
+ const rawGross = Number((document.getElementById("sum-gross").value || "0").replace(/,/g, "")) || 0;
+ const sn = document.getElementById("sum-net");
+ if (sn) sn.value = Math.round(rawGross - rawPay).toLocaleString("en-US");
+ });
+ }
+ const unitInp = document.getElementById("sale-units");
+ if (unitInp) {
+ unitInp.addEventListener("keydown", (e) => {
+ if (e.key === "Enter") {
+ e.preventDefault();
+ calcSalePreview();
+ // Add selected match/team/units directly into the left cart table
+ const no = Number(document.getElementById("sale-match-no").value);
+ const side = document.getElementById("sale-side").value || "home";
+ const units = Number(unitInp.value || 0);
+ const mode = document.getElementById("sale-mode").value;
+ const m = state.matches.find((x) => x.match_no === no);
+ if (m && units > 0) {
+ const ag = state.agents.find((a) => a.code === document.getElementById("sale-agent").value) || { body_comm: 0, goal_comm: 0, maung_comm: 0 };
+ const isGoal = side === "over" || side === "under";
+ const commPct = mode === "Maung" ? ag.maung_comm : isGoal ? ag.goal_comm : ag.body_comm;
+ const labelMap = { home: m.home_mm, away: m.away_mm, over: "Over", under: "Under" };
+ const p1 = document.getElementById("sale-price-1").value.trim();
+ const p2 = document.getElementById("sale-price-2").value.trim();
+ const hdpDisp = `${p1 !== "" ? p1 : "0"}(${p2 !== "" ? p2 : "0"})`;
+ state.cart.push({
+ match_id: m.id,
+ match_label: `${m.home_mm} vs ${m.away_mm}`,
+ bet_type: mode === "Maung" ? "မောင်း" : isGoal ? "ဂိုးပေါင်း" : "ဘော်ဒီ",
+ selection: side,
+ team_side_label: labelMap[side],
+ units,
+ hdp_display: hdpDisp,
+ comm_rate: commPct
+ });
+ renderSaleCart();
+ renderSaleOddsGrid();
+ // Reset match, team, price boxes (1 & 2), and units back to blank / 0 after adding
+ document.getElementById("sale-match-display").value = "";
+ document.getElementById("sale-team-display").value = "";
+ document.getElementById("sale-mode-display").value = "";
+ document.getElementById("sale-price-1").value = "0";
+ document.getElementById("sale-price-2").value = "0";
+ unitInp.value = "0";
+ unitInp.select();
+ }
+ }
+ });
+ }
+ const btnAddLeg = document.getElementById("btn-sale-add-leg"); if (btnAddLeg) btnAddLeg.addEventListener("click", () => {
+ const no = Number(document.getElementById("sale-match-no").value), side = document.getElementById("sale-side").value;
+ const units = Number(document.getElementById("sale-units").value || 100), mode = document.getElementById("sale-mode").value;
+ const m = state.matches.find((x) => x.match_no === no);
+ if (!m) return alert("ပွဲစဉ်နံပါတ် မတွေ့ပါ။");
+ const ag = state.agents.find((a) => a.code === document.getElementById("sale-agent").value) || { body_comm: 2, goal_comm: 2, maung_comm: 10 };
+ const isGoal = side === "over" || side === "under";
+ const commPct = mode === "Maung" ? ag.maung_comm : isGoal ? ag.goal_comm : ag.body_comm;
+ const labelMap = { home: m.home_mm, away: m.away_mm, over: "Over", under: "Under" };
+ state.cart.push({ match_id: m.id, match_label: `${m.home_mm} vs ${m.away_mm}`, bet_type: mode === "Maung" ? "မောင်း" : isGoal ? "ဂိုးပေါင်း" : "ဘော်ဒီ", selection: side, team_side_label: labelMap[side], units, hdp_display: isGoal ? m.ou_text : m.hdp_text, comm_rate: commPct });
+ renderSaleCart();
+ });
+ document.getElementById("sale-mode").addEventListener("change", renderSaleCart);
+ const btnMisc = document.getElementById("btn-sale-misc");
+ const miscMenu = document.getElementById("sale-misc-menu");
+ if (btnMisc && miscMenu) {
+ btnMisc.addEventListener("click", (e) => {
+ e.stopPropagation();
+ playSelectSound(620, 0.03);
+ miscMenu.classList.toggle("hidden");
+ });
+ document.addEventListener("click", () => miscMenu.classList.add("hidden"));
+ miscMenu.addEventListener("click", (e) => e.stopPropagation());
+ const chkHideEnded = document.getElementById("misc-chk-hide-ended");
+ const chkHideTime = document.getElementById("misc-chk-hide-time");
+ if (chkHideEnded) chkHideEnded.addEventListener("change", renderSaleOddsGrid);
+ if (chkHideTime) chkHideTime.addEventListener("change", renderSaleOddsGrid);
+ const actClear = document.getElementById("misc-act-clear");
+ if (actClear) actClear.addEventListener("click", () => {
+ state.cart = []; state.payoutManualEdited = false; renderSaleCart(); renderSaleOddsGrid(); miscMenu.classList.add("hidden");
+ });
+ }
+ state.soundEnabled = true;
+ const btnSound = document.getElementById("btn-sale-sound");
+ if (btnSound) {
+ btnSound.addEventListener("click", () => {
+ state.soundEnabled = !state.soundEnabled;
+ btnSound.textContent = state.soundEnabled ? "🔊" : "🔇";
+ btnSound.style.background = state.soundEnabled ? "#0b4db8" : "#64748b";
+ btnSound.style.borderColor = state.soundEnabled ? "#0b4db8" : "#64748b";
+ if (state.soundEnabled) playSelectSound(820, 0.04);
+ });
+ }
+ // Play subtle typing/enter sound on Sale inputs
+ document.querySelectorAll("#win-sale input").forEach((inp) => {
+ inp.addEventListener("keydown", (e) => {
+ if (e.key === "Enter") playSelectSound(860, 0.04);
+ });
+ });
+ document.getElementById("btn-sale-save").addEventListener("click", async () => {
+ if (!state.cart.length) return alert("ဘောင်ချာထဲတွင် ပွဲစဉ်ထည့်ပါ။");
+ const c = computeSaleTotals();
+ const payRawStr = String(document.getElementById("sale-payout-display").value || "0").replace(/,/g, "").trim();
+ const manualPay = payRawStr === "" ? 0 : (Number(payRawStr) || 0);
+ const res = await api("/api/slips", "POST", {
+ round_date: state.currentRound,
+ agent_code: document.getElementById("sale-agent").value,
+ bet_mode: document.getElementById("sale-mode").value,
+ total_units: c.totalUnits,
+ gross_amount: c.gross,
+ comm_amount: c.comm,
+ net_amount: c.net,
+ payout_amount: manualPay,
+ manual_payout: manualPay,
+ items: state.cart,
+ });
+ const doPrint = !!(document.getElementById("misc-chk-print") && document.getElementById("misc-chk-print").checked);
+ const doViber = !!(document.getElementById("misc-chk-viber") && document.getElementById("misc-chk-viber").checked);
+ const doTelegram = !!(document.getElementById("misc-chk-telegram") && document.getElementById("misc-chk-telegram").checked);
+ const doPhone = !!(document.getElementById("misc-chk-phone") && document.getElementById("misc-chk-phone").checked);
+ const agCodeSaved = document.getElementById("sale-agent").value;
+ const agObj = state.agents.find((a) => a.code === agCodeSaved || a.name === agCodeSaved);
+ const slipText = `Slip #${res.slip_no} (${state.currentRound})\nAgent: ${agCodeSaved}\nUnits: ${c.totalUnits}\nNet: ${c.net}`;
+ state.cart = []; state.payoutManualEdited = false; renderSaleCart();
+ // Keep selected agent after saving slip; $CASH only on re-open
+ await loadSlips();
+ if (res && res.slip_no) {
+ const savedSlip = state.slips.find((s) => String(s.slip_no) === String(res.slip_no));
+ if (savedSlip && (savedSlip.payout_amount === undefined || savedSlip.payout_amount === null)) {
+ savedSlip.payout_amount = manualPay;
+ }
+ }
+ renderSaleOddsGrid();
+ const agInpAfterSave = document.getElementById("sale-agent-search");
+ if (agInpAfterSave) {
+ setTimeout(() => { agInpAfterSave.focus(); agInpAfterSave.select(); }, 50);
+ }
+ if (doPrint) {
+ const latestSlip = (state.slips && state.slips[0]) || null;
+ printSlipReceipt(latestSlip);
+ } else if (!doViber && !doTelegram && !doPhone) {
+ alert(`စလစ်နံပါတ် ${res.slip_no} သိမ်းဆည်းပြီးပါပြီ။`);
+ }
+ if (doViber) sendViaViber("", slipText);
+ if (doTelegram) window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(slipText)}`, "_blank");
+ if (doPhone) sendViaSms(agObj ? agObj.phone : "", slipText);
+ });
+ }
+
+ function computeSaleTotals() {
+ const mode = document.getElementById("sale-mode").value, up = Number(document.getElementById("global-unit-price").value || 100);
+ let totalUnits = 0, comm = 0;
+ if (mode === "Maung" && state.cart.length) { totalUnits = state.cart[0].units; comm = (totalUnits * up * state.cart[0].comm_rate) / 100; }
+ else state.cart.forEach((it) => { totalUnits += it.units; comm += (it.units * up * it.comm_rate) / 100; });
+ const gross = totalUnits * up;
+ return { totalUnits, gross, comm, net: gross - comm };
+ }
+
+ function renderSaleCart() {
+ document.querySelector("#grid-sale-cart tbody").innerHTML = state.cart.map((it, idx) => {
+ const arrow = it.selection === "over" ? '<span style="color:#c00;">⬆</span>' : (it.selection === "under" ? '<span style="color:#080;">⬇</span>' : '');
+ return `<tr>
+ <td style="text-align:center;">${it.bet_type}</td>
+ <td title="${it.match_label}">${it.match_label}</td>
+ <td style="text-align:center;">${it.team_side_label}</td>
+ <td style="text-align:center;">${arrow}</td>
+ <td style="text-align:right;">${it.units}</td>
+ <td style="text-align:center;">1</td>
+ <td style="text-align:center;">${it.hdp_display}</td>
+ <td style="text-align:center;">0-0</td>
+ <td style="text-align:center;">${it.comm_rate || 0}</td>
+ <td style="text-align:center;"><button onclick="removeCartItem(${idx})" style="border:none;background:transparent;color:#c00;cursor:pointer;">✕</button></td></tr>`;
+ }).join("");
+ const c = computeSaleTotals();
+ document.getElementById("sum-units").value = c.totalUnits.toLocaleString();
+ const ctu = document.getElementById("sale-cart-total-units"); if (ctu) ctu.value = c.totalUnits.toLocaleString();
+ const cntBoxC = document.getElementById("sale-match-count-box"); if (cntBoxC) cntBoxC.value = state.cart.length;
+ const cntElC = document.getElementById("sale-match-count"); if (cntElC) cntElC.textContent = state.cart.length;
+ const sg = document.getElementById("sum-gross"); if (sg) sg.value = c.net.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+ const agCart = state.agents.find((a) => a.code === document.getElementById("sale-agent").value);
+ const cfgComm = agCart ? (Number(agCart.body_comm) || 0) : 0;
+ document.getElementById("sum-comm").value = cfgComm > 0 ? String(cfgComm) : "0";
+ document.getElementById("sum-net").value = Math.round(c.gross - c.net).toLocaleString("en-US");
+ const payDisp = document.getElementById("sale-payout-display");
+ if (payDisp && !state.payoutManualEdited) payDisp.value = c.net.toLocaleString();
+ }
+ function removeCartItem(idx) { state.cart.splice(idx, 1); renderSaleCart(); }
+
+ async function loadSlips() {
+ const rDate = document.getElementById("slips-round").value || state.currentRound;
+ const ag = document.getElementById("slips-agent").value || "--All--";
+ const sno = document.getElementById("slips-no-filter").value || "";
+ state.slips = await api(`/api/slips?date=${encodeURIComponent(rDate)}&agent=${encodeURIComponent(ag)}&slip_no=${encodeURIComponent(sno)}`);
+ const tb = document.querySelector("#grid-slips-master tbody");
+ let sumU = 0, sumNet = 0, sumPay = 0, sumRem = 0;
+ tb.innerHTML = state.slips.map((s) => {
+ const due = Number(s.net_amount || 0);
+ const pay = Number(s.payout_amount ?? s.manual_payout ?? 0);
+ const rem = due - pay; // ကျသင့်ငွေ - ပေးငွေ = ကျန်ငွေ (ပေးငွေမရှိရင် ကျသင့်ငွေအတိုင်း ကျန်ငွေမှာပြ)
+ sumU += Number(s.total_units || 0);
+ sumNet += due;
+ sumPay += pay;
+ sumRem += rem;
+ return `<tr data-id="${s.id}" class="${state.selectedSlipId === s.id ? "selected" : ""}">
+ <td style="text-align:center;">${formatDateDMY(s.round_date)}</td>
+ <td style="text-align:center;">${s.created_time}</td>
+ <td style="text-align:center;">${s.agent_code}</td>
+ <td style="text-align:center;">${s.slip_no}</td>
+ <td style="text-align:right;">${Number(s.total_units || 0).toLocaleString()}</td>
+ <td style="text-align:right;">${due.toLocaleString()}</td>
+ <td style="text-align:right;">${pay.toLocaleString()}</td>
+ <td style="text-align:right;">${rem.toLocaleString()}</td>
+ <td style="text-align:center;">0</td>
+ <td style="text-align:center;">1</td>
+ <td style="text-align:center;">M1</td>
+ <td style="text-align:center;"><input type="checkbox" class="slip-money-user-chk" data-id="${s.id}" ${s.money_user !== false ? "checked" : ""} /></td>
+ </tr>`;
+ }).join("");
+ // Totals row directly under ယူနစ်ပေါင်း, ကျသင့်ငွေ, ပေးငွေ, ကျန်ငွေ (shows 0 when empty, matching Image 1)
+ document.getElementById("slips-totals-row").innerHTML = `<td colspan="4"></td>
+ <td style="text-align:right;background:#fff;border:1px solid #9db2cc;">${sumU.toLocaleString()}</td>
+ <td style="text-align:right;background:#fff;border:1px solid #9db2cc;">${sumNet.toLocaleString()}</td>
+ <td style="text-align:right;background:#fff;border:1px solid #9db2cc;">${sumPay.toLocaleString()}</td>
+ <td style="text-align:right;background:#fff;border:1px solid #9db2cc;">${sumRem.toLocaleString()}</td>
+ <td colspan="4"></td>`;
+ tb.querySelectorAll(".slip-money-user-chk").forEach((chk) => {
+ chk.addEventListener("click", (e) => e.stopPropagation());
+ chk.addEventListener("change", () => {
+ const slip = state.slips.find((x) => x.id === Number(chk.dataset.id));
+ if (slip) slip.money_user = chk.checked;
+ });
+ });
+ tb.querySelectorAll("tr").forEach((tr) => tr.addEventListener("click", () => {
+ state.selectedSlipId = Number(tr.dataset.id); state.selectedSlipDetailIdx = null; renderSlipDetail();
+ tb.querySelectorAll("tr").forEach((r) => r.classList.toggle("selected", Number(r.dataset.id) === state.selectedSlipId));
+ }));
+ renderSlipDetail();
+ }
+
+ function renderSlipDetail() {
+ const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0];
+ const tb = document.querySelector("#grid-slips-detail tbody");
+ if (!slip || !slip.items || !slip.items.length) {
+ state.selectedSlipDetailIdx = null;
+ tb.innerHTML = "";
+ return;
+ }
+ if (state.selectedSlipDetailIdx !== null && state.selectedSlipDetailIdx >= slip.items.length) {
+ state.selectedSlipDetailIdx = null;
+ }
+ tb.innerHTML = slip.items.map((it, idx) => {
+ const arrow = it.selection === "over" ? '<span style="color:#c00;font-weight:bold;">⬆</span>' : (it.selection === "under" ? '<span style="color:#080;font-weight:bold;">⬇</span>' : '');
+ const hdpStr = String(it.hdp_display || "0(0)");
+ const hm = hdpStr.match(/^(\d+)\(([+-]?\d+)\)/);
+ const goalLine = hm ? hm[1] : "0";
+ const juiceVal = hm ? hm[2] : "0";
+ const commVal = Number(it.comm_rate || 0).toFixed(2);
+ return `<tr data-idx="${idx}" class="${state.selectedSlipDetailIdx === idx ? "selected" : ""}">
+ <td>${it.match_label || ""}</td>
+ <td style="text-align:center;">${it.team_side_label || it.selection || ""}</td>
+ <td style="text-align:center;">${it.bet_type || ""}</td>
+ <td style="text-align:center;">${arrow}</td>
+ <td style="text-align:right;">${it.units || 0}</td>
+ <td style="text-align:center;">${goalLine}</td>
+ <td style="text-align:center;">${juiceVal}</td>
+ <td style="text-align:center;">${it.result_amount ? Number(it.result_amount).toFixed(2) : "1.00"}</td>
+ <td style="text-align:center;">0-0</td>
+ <td style="text-align:right;">${commVal}</td>
+ </tr>`;
+ }).join("");
+ tb.querySelectorAll("tr").forEach((tr) => {
+ tr.addEventListener("click", (e) => {
+ e.stopPropagation();
+ const idx = Number(tr.dataset.idx);
+ state.selectedSlipDetailIdx = idx;
+ tb.querySelectorAll("tr").forEach((r, i) => r.classList.toggle("selected", i === idx));
+ });
+ });
+ }
+
+ async function loadLedger() {
+ const rows = await api(`/api/ledger?date=${encodeURIComponent(state.currentRound)}`);
+ document.querySelector("#grid-ledger tbody").innerHTML = rows.map((r) => {
+ const p = r.sum_net - r.sum_payout;
+ return `<tr><td>${r.agent_code}</td><td>${r.slip_count}</td><td>${r.sum_units.toLocaleString()}</td><td>${r.sum_gross.toLocaleString()}</td><td>${r.sum_comm.toLocaleString()}</td><td>${r.sum_net.toLocaleString()}</td><td>${r.sum_payout.toLocaleString()}</td><td class="${p >= 0 ? "text-blue" : "fav-red"}">${p.toLocaleString()}</td></tr>`;
+ }).join("");
+ }
+
+ function renderBroadcastLists() {
+ document.querySelector("#grid-bc-agents tbody").innerHTML = state.agents.filter((a) => a.code !== "CASH").map((a) => `
+ <tr><td><input type="checkbox" class="bc-ag-chk" data-id="${a.id}" checked /></td><td>${a.code}</td><td>${a.name}</td><td>${a.phone || a.viber || "-"}</td><td>B:${a.body_comm}% / M:${a.maung_comm}%</td></tr>`).join("");
+ const mTb = document.querySelector("#grid-bc-matches tbody");
+ mTb.innerHTML = state.matches.map((m) => `
+ <tr><td><input type="checkbox" class="bc-m-chk" data-id="${m.id}" checked /></td><td>${m.match_no}</td><td>${m.home_mm} vs ${m.away_mm}</td><td>${m.fav_side === "home" ? "(အိမ်) " : "(ဝေး) "}${m.hdp_text}</td><td>${m.ou_text}</td></tr>`).join("");
+ mTb.querySelectorAll(".bc-m-chk").forEach((c) => c.addEventListener("change", updateBroadcastPreview));
+ updateBroadcastPreview();
+ }
+
+ function buildOddsMessageText() {
+ const ids = Array.from(document.querySelectorAll(".bc-m-chk:checked")).map((c) => Number(c.dataset.id));
+ const list = ids.length ? state.matches.filter((m) => ids.includes(m.id)) : state.matches;
+ const lines = [`⚽ နေ့စဉ်ပေါက်ကြေး (${formatDateDMY(state.currentRound)})`, `━━━━━━━━━━━━━━━━━━━━`];
+ list.forEach((m) => {
+ lines.push(`${m.match_no}. [${m.match_time}] ${m.fav_side === "home" ? "🔴" : ""}${m.home_mm} vs ${m.fav_side === "away" ? "🔴" : ""}${m.away_mm}`);
+ lines.push(` 👉 ဘော်ဒီ: ${m.hdp_text} | ဂိုးပေါင်း: ${m.ou_text}`);
+ });
+ lines.push(`━━━━━━━━━━━━━━━━━━━━`, `🔴 = အပေးအသင်း | ယူနစ်ဈေး: ${state.unitPrice}`);
+ return lines.join("\n");
+ }
+
+ function updateBroadcastPreview() { document.getElementById("bc-preview-text").value = buildOddsMessageText(); }
+ function sendViaViber(phone, text) { window.location.href = `viber://forward?text=${encodeURIComponent(text)}`; }
+ function sendViaSms(phone, text) { window.location.href = `sms:${(phone || "").replace(/\s+/g, "")}?body=${encodeURIComponent(text)}`; }
+
+
+
+ async function loadAuditLogs() {
+ const rDate = state.currentRound || "";
+ const rows = await api(`/api/audit?date=${encodeURIComponent(rDate)}`);
+ const tb = document.querySelector("#grid-audit tbody");
+ if (!tb) return;
+ if (!rows || !rows.length) {
+ tb.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:16px;color:#666;">ပြင်ဖျက်မှတ်တမ်း မရှိသေးပါ။</td></tr>`;
+ return;
+ }
+ tb.innerHTML = rows.map((r) => `<tr>
+ <td style="text-align:center;">${formatDateDMY(r.round_date)}</td>
+ <td style="text-align:center;">${r.time || ""}</td>
+ <td style="text-align:center;color:#b91c1c;font-weight:bold;">${r.action || "ဖျက်"}</td>
+ <td style="text-align:center;">${r.agent_code || ""}</td>
+ <td style="text-align:center;">${r.slip_no || ""}</td>
+ <td>${r.detail || ""}</td>
+ <td style="text-align:right;">${Number(r.total_units || 0).toLocaleString()}</td>
+ <td style="text-align:right;">${Number(r.net_amount || 0).toLocaleString()}</td>
+ <td style="text-align:right;">${Number(r.payout_amount || 0).toLocaleString()}</td>
+ </tr>`).join("");
+ }
+ const btnAuditRefresh = document.getElementById("btn-audit-refresh");
+ if (btnAuditRefresh) btnAuditRefresh.addEventListener("click", loadAuditLogs);
+
+ async function deleteSelectedSlipOrItem() {
+ const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0];
+ if (!slip) return alert("ဖျက်ရန် စလစ်တစ်ခုကို ရွေးချယ်ပါ။");
+ if (state.selectedSlipDetailIdx !== null && state.selectedSlipDetailIdx !== undefined && slip.items && slip.items[state.selectedSlipDetailIdx]) {
+ const itemIdx = state.selectedSlipDetailIdx;
+ const it = slip.items[itemIdx];
+ showCustomConfirm(`ဤပွဲစဉ် (${it.match_label || ""}) ကို စလစ်ထဲမှ ဖျက်မည်လား?`, async () => {
+ await api("/api/slips/delete-item", "POST", { slip_id: slip.id, item_index: itemIdx });
+ state.selectedSlipDetailIdx = null;
+ await loadSlips();
+ });
+ } else {
+ showCustomConfirm(`စလစ် #${slip.slip_no} တစ်ခုလုံးကို ဖျက်မည်လား?`, async () => {
+ await api("/api/slips/delete", "POST", { id: slip.id });
+ state.selectedSlipId = null;
+ state.selectedSlipDetailIdx = null;
+ await loadSlips();
+ });
+ }
+ }
+ const btnSlipsDel = document.getElementById("btn-slips-delete");
+ if (btnSlipsDel) btnSlipsDel.addEventListener("click", deleteSelectedSlipOrItem);
+ document.addEventListener("keydown", (e) => {
+ const slipsWin = document.getElementById("win-slips");
+ if (!slipsWin || slipsWin.classList.contains("hidden")) return;
+ if (e.key === "Delete") {
+ e.preventDefault();
+ deleteSelectedSlipOrItem();
+ }
+ });
+
+ function initBroadcastEvents() {
+ document.getElementById("btn-slips-refresh").addEventListener("click", loadSlips);
+ document.getElementById("slips-round").addEventListener("change", loadSlips);
+ document.getElementById("slips-agent").addEventListener("change", loadSlips);
+ document.getElementById("btn-slips-print").addEventListener("click", () => { const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0]; printSlipReceipt(slip); });
+ document.getElementById("btn-ledger-refresh").addEventListener("click", loadLedger);
+ document.getElementById("bc-check-all-agents").addEventListener("change", (e) => document.querySelectorAll(".bc-ag-chk").forEach((c) => (c.checked = e.target.checked)));
+ document.getElementById("bc-check-all-matches").addEventListener("change", (e) => { document.querySelectorAll(".bc-m-chk").forEach((c) => (c.checked = e.target.checked)); updateBroadcastPreview(); });
+ document.getElementById("btn-bc-copy").addEventListener("click", async () => { await navigator.clipboard.writeText(document.getElementById("bc-preview-text").value); alert("ပေါက်ကြေးစာသား Copy ကူးပြီးပါပြီ။"); });
+ document.getElementById("btn-bc-viber").addEventListener("click", () => sendViaViber("", document.getElementById("bc-preview-text").value));
+ document.getElementById("btn-bc-sms").addEventListener("click", () => {
+ const ag = state.agents.find((a) => a.id === Number(document.getElementById("bc-target-agent").value));
+ if (!ag || !ag.phone) return alert("ဖုန်းနံပါတ်ရှိသော ကိုယ်စားလှယ်ကို ရွေးပါ။");
+ sendViaSms(ag.phone, document.getElementById("bc-preview-text").value);
+ });
+ document.getElementById("btn-slips-sms").addEventListener("click", () => {
+ const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0];
+ if (!slip) return;
+ const ag = state.agents.find((a) => a.code === slip.agent_code);
+ sendViaSms(ag ? ag.phone : "", `Slip #${slip.slip_no} (${slip.round_date})\nAgent: ${slip.agent_code}\nNet: ${slip.net_amount}\nPayout: ${slip.payout_amount}`);
+ });
+ const btnSlipsTg = document.getElementById("btn-slips-telegram");
+ if (btnSlipsTg) {
+ btnSlipsTg.addEventListener("click", () => {
+ const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0];
+ if (slip) {
+ const txt = `Slip #${slip.slip_no} (${slip.round_date})\nAgent: ${slip.agent_code}\nNet: ${slip.net_amount}\nPayout: ${slip.payout_amount}`;
+ window.open(`https://t.me/share/url?url=&text=${encodeURIComponent(txt)}`, "_blank");
+ }
+ });
+ }
+ document.getElementById("btn-slips-viber").addEventListener("click", () => {
+ const slip = state.slips.find((s) => s.id === state.selectedSlipId) || state.slips[0];
+ if (slip) sendViaViber("", `Slip #${slip.slip_no} (${slip.round_date})\nAgent: ${slip.agent_code}\nNet: ${slip.net_amount}\nPayout: ${slip.payout_amount}`);
+ });
+ }
+
+ function initMobileEvents() {
+ document.querySelectorAll(".mob-tab").forEach((btn) => btn.addEventListener("click", () => {
+ document.querySelectorAll(".mob-tab").forEach((b) => b.classList.remove("active"));
+ btn.classList.add("active"); state.mobTab = btn.dataset.mob; renderMobileTab();
+ }));
+ document.getElementById("mob-round-select").addEventListener("change", async (e) => {
+ state.currentRound = e.target.value; populateRoundSelects(); await loadMatches();
+ });
+ }
+
+ function renderMobileTab() {
+ const box = document.getElementById("mob-content");
+ if (state.mobTab === "matches") {
+ box.innerHTML = `<div class="mob-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>📋 ပွဲစဉ်များ (${formatDateDMY(state.currentRound)})</h4><button class="btn-win btn-green" onclick="openMatchModal()">➕ ပွဲထည့်</button></div>` +
+ state.matches.map((m) => `<div style="border-top:1px solid #e1ebf6;padding:8px 0;display:flex;justify-content:space-between;align-items:center;">
+ <div><div><b>${m.match_no}.</b> <span class="${m.fav_side === "home" ? "fav-red" : "dog-blue"}">${m.home_mm}</span> vs <span class="${m.fav_side === "away" ? "fav-red" : "dog-blue"}">${m.away_mm}</span></div>
+ <small>${m.match_time} | HDP: <b>${m.hdp_text}</b> | O/U: <b>${m.ou_text}</b></small></div><button class="btn-win" onclick="openMatchModal(${m.id})">✏️</button></div>`).join("") + `</div>`;
+ } else if (state.mobTab === "broadcast") {
+ const opts = state.agents.filter((a) => a.phone || a.viber).map((a) => `<option value="${a.phone || a.viber}">${a.code} - ${a.name} (${a.phone || a.viber})</option>`).join("");
+ box.innerHTML = `<div class="mob-card"><h4>📲 Viber / SMS ဖြင့် ပေါက်ကြေးပို့ရန်</h4>
+ <select id="mob-bc-ag" style="width:100%;padding:6px;margin-bottom:8px;">${opts}</select>
+ <textarea id="mob-bc-txt" rows="10" style="width:100%;padding:8px;">${buildOddsMessageText()}</textarea>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+ <button class="btn-win btn-purple" onclick="sendViaViber('', document.getElementById('mob-bc-txt').value)">📲 Viber ပို့</button>
+ <button class="btn-win btn-blue" onclick="sendViaSms(document.getElementById('mob-bc-ag').value, document.getElementById('mob-bc-txt').value)">💬 SMS ပို့</button>
+ <button class="btn-win" onclick="navigator.clipboard.writeText(document.getElementById('mob-bc-txt').value).then(()=>alert('Copied!'))">📋 Copy</button>
+ </div></div>`;
+ } else if (state.mobTab === "agents") {
+ box.innerHTML = `<div class="mob-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>👤 ကိုယ်စားလှယ်နှင့် ကော်မရှင်</h4><button class="btn-win btn-green" onclick="openAgentModal()">➕ ထည့်</button></div>` +
+ state.agents.map((a) => `<div style="border-top:1px solid #e1ebf6;padding:8px 0;display:flex;justify-content:space-between;align-items:center;"><div><b>${a.code}</b> - ${a.name}<br/><small>📞 ${a.phone || "-"} | Body:${a.body_comm}% Maung:${a.maung_comm}%</small></div><button class="btn-win" onclick="openAgentModal(${a.id})">✏️</button></div>`).join("") + `</div>`;
+ } else if (state.mobTab === "sale") {
+ box.innerHTML = `<div class="mob-card"><h4>⚽ အရောင်း</h4><button class="btn-win btn-blue" onclick="showDesktopShell();openMdiWindow('sale');">Sale ဖွင့်ရန်</button></div>`;
+ } else {
+ loadSlips().then(() => {
+ box.innerHTML = `<div class="mob-card"><h4>🧾 ဘောင်ချာ (${state.slips.length})</h4>` +
+ (state.slips.map((s) => `<div style="border-top:1px solid #e1ebf6;padding:6px 0;"><b>#${s.slip_no}</b> (${s.agent_code}) | Net: ${s.net_amount.toLocaleString()} | Pay: ${s.payout_amount.toLocaleString()}</div>`).join("") || "<p>စလစ်မရှိသေးပါ။</p>") + `</div>`;
+ });
+ }
+ }
+ </script>
+</body>
+</html>
